@@ -85,6 +85,10 @@ ol.stops{list-style:none;margin:0;padding:0}
 .go:disabled{background:var(--accent2);opacity:1}
 .goclr{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:13px}
 .goclr[hidden]{display:none}
+.endb{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#0f766e;color:#fff;font-size:15px;font-weight:700}
+.endb:disabled{opacity:.55}
+.resb{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:600}
+.resb[hidden]{display:none}
 .tool{min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;font-weight:600}
 .tool[hidden]{display:none}
 .wipebox{margin-top:8px;padding:10px;border:1px solid #fca5a5;border-radius:10px;font-size:14px}
@@ -130,7 +134,7 @@ body.ro .wipebox,body.ro .clrbox{display:none!important}
 .rov{font-size:14px;font-weight:600;color:var(--accent2)}
 .rov:empty{display:none}
 body:not(.ro) .rov{display:none}
-body.ro .rc .rrow,body.ro .go,body.ro .goclr,body.ro #btnWipe,body.ro #reset{display:none!important}
+body.ro .rc .rrow,body.ro .endb,body.ro .resb,body.ro .go,body.ro .goclr,body.ro #btnWipe,body.ro #reset{display:none!important}
 body.ro .rc:has(.ph:empty):has(.rov:empty){display:none}
 .mixd summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;min-height:44px;list-style:none}
 .mixd summary::-webkit-details-marker{display:none}
@@ -364,7 +368,8 @@ function buildList(){
     li.className='stop'+(s.se?' se':' col')+(done.has(s.n)?' done':''); li.id='st-'+i; if(!s.se&&OPEN[0]===s.pid) li.classList.remove('col');
     const tags=(s.tags||[]).map(([x,w])=>`<span class="tag${w?' w':''}${x.includes('廁所')?' wct':''}">${x}</span>`).join('');
     const goRow=(s.se&&i===0)?`<div class="rrow"><span class="sttxt">出發時間 <b class="stv">20:00</b></span><button class="go" type="button">開始跑步</button><button class="goclr" type="button" hidden>清除開始時間</button></div><div class="clrbox wipebox" hidden><div>清除開始時間會一起清掉所有到店時間。請輸入密碼：</div><div class="rrow"><input class="clrpw wipepw" type="text" lang="zh-Hant" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="輸入密碼" aria-label="清除密碼"><button class="tool danger arm clrok" type="button">確認清除</button><button class="tool clrno" type="button">取消</button></div><div class="wipemsg clrmsg" aria-live="polite"></div></div>`:'';
-    const rc=s.se?goRow:`<div class="rc" data-k="${s.pid}">
+    const endRow=(s.se&&s.n==='終')?`<div class="rrow"><button class="endb" type="button">路跑結束</button><button class="resb" type="button" hidden>恢復跑步</button></div>`:'';
+    const rc=s.se?(goRow||endRow):`<div class="rc" data-k="${s.pid}">
         <div class="ph"></div>
         <div class="rrow">
           <span class="gatehint">按下「開始跑步」後才能拍照</span>
@@ -443,8 +448,8 @@ function updateTimes(){
   let t=base;
   S.forEach((s,i)=>{
     if(i) t+=legs[i]*DETOUR/SPEED*60000;
-    const r=s.pid&&RC[s.pid]; const act=(i===0&&RUN.start)||(r&&r.at);
-    if(i===0&&RUN.start) t=RUN.start; else if(r&&r.at) t=r.at;
+    const isEnd=s.se&&s.n==='終'; const r=!s.se&&s.pid&&RC[s.pid]; const act=(i===0&&RUN.start)||(r&&r.at)||(isEnd&&RUN.end);
+    if(i===0&&RUN.start) t=RUN.start; else if(isEnd&&RUN.end) t=RUN.end; else if(r&&r.at) t=r.at;
     const el=document.querySelector('#st-'+i+' .eta');
     if(el){ el.textContent=hm(t); el.classList.toggle('act',!!act); el.title=act?'實際時間':'預估時間'; }
     const lab=document.querySelector('#st-'+i+' .etal'); if(lab) lab.textContent=act?'實際':'預估';
@@ -461,7 +466,7 @@ function updateTimes(){
 }
 /* ---------- 跑步狀態 ---------- */
 const PLAN='20:00';
-const RUN={start:null,people:null,folder:null,folderName:null};
+const RUN={start:null,end:null,people:null,folder:null,folderName:null};
 let resetArm=0;
 function gateUploads(){
   const off=!RUN.start;
@@ -470,6 +475,8 @@ function gateUploads(){
 }
 function updateRun(){
   gateUploads();
+  document.querySelectorAll('.endb').forEach(b=>{ b.disabled=!RUN.start||!!RUN.end; b.textContent=RUN.end?'已於 '+hm(RUN.end)+' 結束':'路跑結束'; });
+  document.querySelectorAll('.resb').forEach(b=>{ b.hidden=!RUN.end; });
   const go=[...document.querySelectorAll('.go')], clr=[...document.querySelectorAll('.goclr')];
   go.forEach(b=>{b.textContent=RUN.start?'已於 '+hm(RUN.start)+' 開始':'開始跑步'; b.disabled=!!RUN.start;});
   clr.forEach(b=>{b.hidden=!(RUN.start||anyAt()); b.textContent='清除開始時間';});
@@ -479,7 +486,7 @@ function updateRun(){
   if(!st&&firstAt){ st=dayAt(PLAN,firstAt); if(st>firstAt) st=firstAt-Math.round(at[f1]*DETOUR/SPEED*60000); }
   const lbl=document.getElementById('rElapsedL'); if(lbl) lbl.textContent=RUN.start||!st?'目前用時':'目前用時（從 '+hm(st)+' 起算）';
   if(!st){E.textContent='–';P.textContent='–';P.classList.remove('wait');D.textContent='–';return;}
-  const es=Math.max(0,Math.floor((Date.now()-st)/1000));
+  const es=Math.max(0,Math.floor(((RUN.end||Date.now())-st)/1000));
   E.textContent=Math.floor(es/3600)+':'+String(Math.floor(es/60)%60).padStart(2,'0')+':'+String(es%60).padStart(2,'0');
   let j=-1; S.forEach((s,i)=>{const r=s.pid&&RC[s.pid]; if(r&&r.at&&r.at>st) j=i;});
   if(j<f1){P.textContent='第一站記錄後顯示';P.classList.add('wait');D.textContent='–';return;}
@@ -492,11 +499,13 @@ function saveRun(){
   if(document.body.classList.contains('ro')) return;
   scheduleSync();
   if(!db){try{localStorage.setItem('yc_run',JSON.stringify(RUN));}catch(e){} return;}
-  queue._run=(queue._run||Promise.resolve()).then(()=>db.doc('run/state').set({start:RUN.start,people:RUN.people||null,done:[...done],folder:RUN.folder||null,folderName:RUN.folderName||null,updatedAt:Date.now()})).catch(()=>{document.getElementById('runNote').textContent='開始時間儲存失敗，請再按一次。';});
+  queue._run=(queue._run||Promise.resolve()).then(()=>db.doc('run/state').set({start:RUN.start,end:RUN.end||null,people:RUN.people||null,done:[...done],folder:RUN.folder||null,folderName:RUN.folderName||null,updatedAt:Date.now()})).catch(()=>{document.getElementById('runNote').textContent='開始時間儲存失敗，請再按一次。';});
 }
 function startRun(){ if(RUN.start) return; RUN.start=Date.now(); RUN.folder=null; RUN.folderName=null; document.getElementById('start').value=hm(RUN.start); saveRun(); updateTimes(); ensureFolder().then(()=>{ saveRun(); }).catch(()=>{}); }
 function anyAt(){return S.some(s=>s.pid&&RC[s.pid]&&RC[s.pid].at);}
-function clearRun(){ RUN.start=null; RUN.folder=null; RUN.folderName=null; saveRun(); S.forEach(s=>{const r=s.pid&&RC[s.pid]; if(r&&r.at){ delete r.at; persist(s.pid); }}); updateTimes(); }
+function endRun(){ if(!RUN.start||RUN.end) return; RUN.end=Date.now(); saveRun(); updateTimes(); }
+function resumeRun(){ if(!RUN.end) return; RUN.end=null; saveRun(); updateTimes(); }
+function clearRun(){ RUN.start=null; RUN.end=null; RUN.folder=null; RUN.folderName=null; saveRun(); S.forEach(s=>{const r=s.pid&&RC[s.pid]; if(r&&r.at){ delete r.at; persist(s.pid); }}); updateTimes(); }
 function onStartInput(){
   const v=document.getElementById('start').value; if(!v) return;
   if(RUN.start){ RUN.start=dayAt(v,RUN.start); saveRun(); }
@@ -586,7 +595,7 @@ async function onLoot(k,file){
 }
 
 /* ---------- Google Drive 同步 ---------- */
-const GITHUB_URL='';
+const GITHUB_URL='https://louislululin.github.io/AlcohallicRun/';
 const WEB=/\.github\.io$/i.test(location.hostname);
 const APPS_URL='https://script.google.com/macros/s/AKfycbzIrezGZdKvwD8s2PXuXhzAsnO-pBoXCLoqv9XxbPZbrziq9Z-ONJprUyYi61UGPo9KNA/exec';
 function imgSrc(id){ return WEB?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1200':'/_blob/'+id; }
@@ -594,9 +603,9 @@ function applyState(j){
   const st=j&&j.state;
   RC_CLEAR();
   if(st){
-    RUN.start=st.start||null; RUN.people=st.people||null; done=new Set(st.done||[]); CUR={}; SERV={};
+    RUN.start=st.start||null; RUN.end=st.end||null; RUN.people=st.people||null; done=new Set(st.done||[]); CUR={}; SERV={};
     (st.stops||[]).forEach(x=>{ RC[x.pid]={photos:[...(x.photos||[])],loot:[...(x.loot||[])],autoById:{},amount:typeof x.amount==='number'?x.amount:null,manual:false,at:x.at||null,drive:{}}; if(x.mix!=null) CUR[x.pid]=x.mix; SERV[x.pid]=x.serv||100; });
-  } else { RUN.start=null; RUN.people=null; done=new Set(); CUR={}; SERV={}; }
+  } else { RUN.start=null; RUN.end=null; RUN.people=null; done=new Set(); CUR={}; SERV={}; }
   document.getElementById('people').value=RUN.people||'';
   document.querySelectorAll('.stop').forEach(li=>{ const k=keyOf(li); if(!k) return; const sv=li.querySelector('.servs'); if(sv) sv.value=String(SERV[k]||100); if(CUR[k]==null){ const pr=li.querySelector('.pickr'); if(pr) pr.textContent=''; } });
   S.forEach(x=>x.pid&&!x.se&&paint(x.pid)); restoreMix(); updateTotal(); updateTimes();
@@ -641,7 +650,7 @@ function scheduleSync(){
   clearTimeout(syncTimer); syncTimer=setTimeout(syncState,2500);
 }
 function snapshot(){
-  return {v:1,savedAt:Date.now(),folder:RUN.folderName,start:RUN.start,people:RUN.people||null,done:[...done],
+  return {v:1,savedAt:Date.now(),folder:RUN.folderName,start:RUN.start,end:RUN.end||null,people:RUN.people||null,done:[...done],
     stops:S.filter(x=>!x.se).map(x=>{const r=RC[x.pid]||{}; const d=r.drive||{};
       return {n:x.n,pid:x.pid,at:r.at||null,amount:typeof r.amount==='number'?r.amount:null,
         photos:(r.photos||[]).map(id=>d[id]).filter(Boolean),loot:(r.loot||[]).map(id=>d[id]).filter(Boolean),
@@ -715,7 +724,7 @@ async function initCloud(){
     },err=>{clearTimeout(timer); note.textContent='讀取雲端資料失敗，請重新整理。';});
     db.collection('run').onSnapshot(snap=>{snap.docs.forEach(d=>{const v=d.data();
       if(d.id==='mix'){ USED=[...(v.used||[])]; CUR={...(v.cur||{})}; SERV={...(v.serv||{})}; document.querySelectorAll('.stop').forEach(li=>{ const k=keyOf(li); const sv=li.querySelector('.servs'); if(k&&sv) sv.value=String(SERV[k]||100); if(k&&CUR[k]==null){ const pr=li.querySelector('.pickr'); if(pr) pr.textContent=''; const pb=li.querySelector('.pickb'); if(pb) pb.textContent='喝啥調酒'; } }); restoreMix(); return; }
-      if(d.id==='state'||v.start!==undefined){ if(Array.isArray(v.done)){ done=new Set(v.done); } const sameRun=(v.start||null)===RUN.start; RUN.start=v.start||null; RUN.people=v.people||null; if(v.folder||!sameRun){ RUN.folder=v.folder||null; RUN.folderName=v.folderName||null; } const pe=document.getElementById('people'); if(document.activeElement!==pe) pe.value=RUN.people||''; if(RUN.start) document.getElementById('start').value=hm(RUN.start);}}); updateTimes();},()=>{});
+      if(d.id==='state'||v.start!==undefined){ if(Array.isArray(v.done)){ done=new Set(v.done); } const sameRun=(v.start||null)===RUN.start; RUN.start=v.start||null; RUN.end=v.end||null; RUN.people=v.people||null; if(v.folder||!sameRun){ RUN.folder=v.folder||null; RUN.folderName=v.folderName||null; } const pe=document.getElementById('people'); if(document.activeElement!==pe) pe.value=RUN.people||''; if(RUN.start) document.getElementById('start').value=hm(RUN.start);}}); updateTimes();},()=>{});
   }catch(e){ clearTimeout(timer); note.textContent='讀取雲端資料失敗，請重新整理。'; }
 }
 
@@ -797,6 +806,8 @@ document.getElementById('start').addEventListener('change',onStartInput);
 document.getElementById('start').addEventListener('input',onStartInput);
 document.addEventListener('click',e=>{
   const b=e.target.closest('.go,.goclr,.clrok,.clrno'); if(!b) return;
+  if(b.classList.contains('endb')) return endRun();
+  if(b.classList.contains('resb')) return resumeRun();
   if(b.classList.contains('go')) return startRun();
   if(b.classList.contains('goclr')){ const box=b.closest('.rrow').nextElementSibling; if(box&&box.classList.contains('clrbox')){ box.hidden=!box.hidden; box.querySelector('.clrpw').value=''; box.querySelector('.clrmsg').textContent=''; if(!box.hidden) box.querySelector('.clrpw').focus(); } return; }
   const box=b.closest('.clrbox'); if(!box) return;
@@ -819,7 +830,7 @@ document.getElementById('wipeOk').onclick=async()=>{
   const b=document.getElementById('wipeOk'); b.disabled=true; b.textContent='清空中…';
   const ids=[];
   S.forEach(x=>{ if(!x.pid) return; const r=RC[x.pid]; if(r&&r.photos) ids.push(...r.photos); if(r&&r.loot) ids.push(...r.loot); RC[x.pid]={photos:[],autoById:{},amount:null,manual:false,loot:[]}; persist(x.pid); paint(x.pid); status(x.pid,''); });
-  RUN.start=null; RUN.people=null; RUN.folder=null; RUN.folderName=null; document.getElementById('people').value=''; saveRun();
+  RUN.start=null; RUN.end=null; RUN.people=null; RUN.folder=null; RUN.folderName=null; document.getElementById('people').value=''; saveRun();
   done.clear(); save(); saveRun(); document.querySelectorAll('.stop.done').forEach(x=>x.classList.remove('done'));
   USED=[]; CUR={}; SERV={}; OPEN=[]; saveMix();
   document.querySelectorAll('.pickr').forEach(e=>e.textContent='');
