@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>聖誕酒精路跑</title>
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e4e1d8;
+  --accent:#c2410c; --accent2:#0f766e; --route:#c2410c; --done:#9ca3af; --warn:#b45309; --warnbg:#fef3c7;
+  --land:#efeae0;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141416; --card:#1f1f23; --ink:#f2f2f2; --mute:#a1a1aa; --line:#33333a;
+    --accent:#fb923c; --accent2:#2dd4bf; --route:#fb923c; --done:#52525b; --warn:#fbbf24; --warnbg:#3a2e10; --land:#26262b; }
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 48px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+.topbar button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
+.topbar button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:12px;color:var(--mute)}
+#people{width:100%;font-size:18px;font-weight:700;padding:2px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+.rrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.go{min-height:42px;padding:0 12px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+.go:disabled{background:var(--accent2)}
+.tool{min-height:42px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
+.tool.danger{color:#b91c1c;border-color:#fca5a5}
+ol.stops{list-style:none;margin:0;padding:0}
+.stop{display:flex;gap:10px;padding:10px 4px;border-top:1px solid var(--line);align-items:flex-start}
+.stop:first-child{border-top:none}
+.num{flex:0 0 32px;height:32px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+.stop.done .num{background:var(--done)}
+.stop.done .name{text-decoration:line-through;color:var(--mute)}
+.se .num{background:var(--accent2)}
+.body{flex:1}
+.name{font-weight:700;font-size:15px}
+.addr,.meta,.note,.rs{font-size:13px;color:var(--mute)}
+.rc{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.ph{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.ph img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+.up{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:var(--accent2);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.up.loot{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.up input{position:absolute;width:1px;height:1px;opacity:0}
+.amtv,.atv{font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:110px}
+body.ro .edit-only{display:none!important}
+body.ro .num{pointer-events:none}
+svg{width:100%;height:auto;display:block;border-radius:8px}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;z-index:50}
+#viewer[hidden]{display:none}
+#viewer img{max-width:100%;max-height:78vh;border-radius:8px}
+#viewer button{min-height:42px;padding:0 16px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body class="ro">
+<div class="wrap">
+  <div class="topbar">
+    <span id="modeTxt">唯讀檢視模式</span>
+    <div>
+      <button id="btnSync" type="button">立即同步</button>
+      <button id="btnAdmin" class="pri" type="button">管理員解鎖</button>
+      <button id="btnLock" type="button" hidden>鎖定唯讀</button>
+    </div>
+  </div>
+
+  <h1>【聖誕酒精路跑】</h1>
+  <p class="sub">11 家店・Google Sheet ＋ 雲端硬碟同步</p>
+
+  <div class="stats">
+    <div class="stat"><b id="sStart">20:00</b><span>開始時間</span></div>
+    <div class="stat"><b id="sEnd">–</b><span>預估結束</span></div>
+    <div class="stat"><b id="sSpend">NT$ 0</b><span>總消費</span></div>
+    <div class="stat"><label><input id="people" type="number" min="1" placeholder="人數"></label><span>參加人數</span></div>
+    <div class="stat"><b id="sPer">–</b><span>人均消費</span></div>
+    <div class="stat"><b id="sDone">0 / 11</b><span>已完成</span></div>
+  </div>
+
+  <div class="card">
+    <div class="rrow">
+      <button class="go edit-only" id="btnGo" type="button">開始跑步</button>
+      <button class="tool danger edit-only" id="btnWipe" type="button">清空所有數據</button>
+    </div>
+    <div class="note" id="syncNote">載入中…</div>
+  </div>
+
+  <div class="card">
+    <svg id="map" viewBox="0 0 400 320" role="img" aria-label="路線示意圖"></svg>
+  </div>
+
+  <div class="card">
+    <ol class="stops" id="list"></ol>
+  </div>
+</div>
+
+<div id="viewer" hidden>
+  <img alt="照片">
+  <div class="rrow">
+    <button id="vClose" type="button">關閉</button>
+    <button id="vDel" class="edit-only" style="background:#b91c1c;color:#fff" type="button">刪除這張</button>
+  </div>
+</div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzSZb54dOMOfXzLCGV2c1gVQY1pXpnVZt_p6WW7rg697S66xQdAbVYx6F0qLf2yjEU/exec';
+const PLAN = '20:00';
+
+const S = [
+  {n:'集',name:'集合：駁二 BANANA 音樂館',addr:'大義街 2 號 C6-1',lat:22.6189994,lng:120.2850526,se:1},
+  {n:1,pid:'ok_pier2',name:'OK 超商 駁二店',addr:'大義街 21 號',lat:22.6194357,lng:120.2849192},
+  {n:2,pid:'711_fuwang',name:'7-11 福王門市',addr:'五福四路 92 號',lat:22.622169,lng:120.28673},
+  {n:3,pid:'711_chongyi',name:'7-11 重義門市',addr:'五福四路 83 號',lat:22.6222346,lng:120.2860394},
+  {n:4,pid:'fm_daren',name:'全家 大仁店',addr:'大仁路 59 號',lat:22.625031,lng:120.2853269},
+  {n:5,pid:'711_renyong',name:'7-11 仁勇門市',addr:'大公路 2 號',lat:22.6266076,lng:120.2852431},
+  {n:6,pid:'simple_fuye',name:'美廉社 鹽埕富野店',addr:'富野路 22 號',lat:22.627845,lng:120.285361},
+  {n:7,pid:'fm_ycc',name:'全家 鹽埕埔店',addr:'七賢三路 169 號',lat:22.6274127,lng:120.2826763},
+  {n:8,pid:'711_xinhan',name:'7-11 鑫漢王門市',addr:'五福四路 265 號',lat:22.6247654,lng:120.2808487},
+  {n:9,pid:'px_qixian',name:'全聯 鹽埕七賢三路店',addr:'七賢三路 6 號',lat:22.6212507,lng:120.279834},
+  {n:10,pid:'711_boyi',name:'7-11 駁藝門市',addr:'大勇路 29 號',lat:22.6212402,lng:120.282363},
+  {n:11,pid:'hilife_ycc',name:'萊爾富 鹽埕埔站店',addr:'五福四路 151-1 號',lat:22.6233287,lng:120.2838039},
+  {n:'終',name:'捷運鹽埕埔站',addr:'五福四路／大勇路口',lat:22.6236,lng:120.2836,se:1}
+];
+
+let adminPw = '';
+let STATE = { start: null, people: null, done: [] };
+let RECEIPTS = {};
+const isAdmin = () => !!adminPw;
+const rec = k => RECEIPTS[k] || (RECEIPTS[k] = { photos: [], loot: [], amount: null, at: null });
+const hm = ts => { const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+
+function setAdminMode(pw){
+  adminPw = pw || '';
+  document.body.classList.toggle('ro', !isAdmin());
+  document.getElementById('btnAdmin').hidden = isAdmin();
+  document.getElementById('btnLock').hidden = !isAdmin();
+  document.getElementById('modeTxt').textContent = isAdmin() ? '管理員編輯模式（已解鎖）' : '唯讀檢視模式';
+  document.getElementById('people').disabled = !isAdmin();
+}
+
+async function apiPost(payload){
+  const res = await fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ ...payload, pw: adminPw })
+  });
+  const data = await res.json();
+  if (!data.ok && data.error === 'unauthorized') {
+    alert('管理員密碼錯誤，已切回唯讀模式');
+    setAdminMode('');
+  }
+  return data;
+}
+
+async function pullAll(){
+  document.getElementById('syncNote').textContent = '同步中…';
+  try{
+    const res = await fetch(GAS_URL, { cache: 'no-store' });
+    const data = await res.json();
+    if (data.ok){
+      STATE = data.state || { start: null, people: null, done: [] };
+      RECEIPTS = data.receipts || {};
+      renderAll();
+      document.getElementById('syncNote').textContent = '已同步（' + new Date().toLocaleTimeString('zh-TW') + '）';
+    }
+  }catch(e){
+    document.getElementById('syncNote').textContent = '同步失敗：請檢查 GAS 網址與權限';
+  }
+}
+
+async function shrinkBlob(file){
+  const bm = await createImageBitmap(file);
+  const sc = Math.min(1, 1400 / Math.max(bm.width, bm.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bm.width * sc); c.height = Math.round(bm.height * sc);
+  c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', 0.82));
+}
+
+function blobToBase64(blob){
+  return new Promise((ok, no) => {
+    const fr = new FileReader();
+    fr.onload = () => ok(String(fr.result).split(',')[1]);
+    fr.onerror = no;
+    fr.readAsDataURL(blob);
+  });
+}
+
+async function ocrAmount(blob){
+  if (!window.Tesseract) return null;
+  const { data } = await Tesseract.recognize(blob, 'chi_tra+eng');
+  const txt = (data && data.text) || '';
+  const lines = txt.split(/\r?\n/).filter(l => /(總計|合計|應付|金額|NT\$|TWD)/i.test(l));
+  const pool = lines.length ? lines.join('\n') : txt;
+  const nums = [...pool.matchAll(/\d{2,5}/g)].map(m => Number(m[0])).filter(n => n > 0 && n < 50000);
+  return nums.length ? Math.max(...nums) : null;
+}
+
+function renderMap(){
+  const svg = document.getElementById('map'), W=400, H=320, P=28;
+  const lats = S.map(p=>p.lat), lngs = S.map(p=>p.lng);
+  const minLa=Math.min(...lats), maxLa=Math.max(...lats), minLn=Math.min(...lngs), maxLn=Math.max(...lngs);
+  const kx = Math.cos(22.625*Math.PI/180);
+  const sc = Math.min((W-2*P)/((maxLn-minLn)*kx), (H-2*P)/(maxLa-minLa));
+  const ox = (W-(maxLn-minLn)*kx*sc)/2, oy = (H-(maxLa-minLa)*sc)/2;
+  const X = p => ox+(p.lng-minLn)*kx*sc, Y = p => H-oy-(p.lat-minLa)*sc;
+  let g = `<rect width="${W}" height="${H}" fill="var(--land)"/>`;
+  g += `<polyline points="${S.map(p=>X(p)+','+Y(p)).join(' ')}" fill="none" stroke="var(--route)" stroke-width="3"/>`;
+  S.forEach((s,i)=>{
+    const done = (STATE.done||[]).includes(s.n) || (s.pid && rec(s.pid).at);
+    const col = s.se ? 'var(--accent2)' : (done ? 'var(--done)' : 'var(--accent)');
+    g += `<circle cx="${X(s)}" cy="${Y(s)}" r="10" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
+    g += `<text x="${X(s)}" y="${Y(s)+4}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">${s.n}</text>`;
+  });
+  svg.innerHTML = g;
+}
+
+function renderAll(){
+  const doneSet = new Set(STATE.done || []);
+  document.getElementById('people').value = STATE.people || '';
+  document.getElementById('sStart').textContent = STATE.start ? hm(STATE.start) : PLAN;
+  document.getElementById('btnGo').textContent = STATE.start ? '已於 ' + hm(STATE.start) + ' 開始' : '開始跑步';
+  document.getElementById('btnGo').disabled = !!STATE.start;
+
+  const ol = document.getElementById('list'); ol.innerHTML = '';
+  let sum = 0, cnt = 0, doneCnt = 0;
+
+  S.forEach(s => {
+    const r = s.pid ? rec(s.pid) : null;
+    const isDone = !s.se && (doneSet.has(s.n) || (r && r.at));
+    if (isDone) doneCnt++;
+    if (r && typeof r.amount === 'number') { sum += r.amount; cnt++; }
+
+    const li = document.createElement('li');
+    li.className = 'stop' + (s.se ? ' se' : '') + (isDone ? ' done' : '');
+    li.innerHTML = `
+      <button class="num" type="button">${s.n}</button>
+      <div class="body">
+        <div class="name">${s.name}</div>
+        <div class="addr">${s.addr}</div>
+        ${s.se ? '' : `
+          <div class="rc">
+            <div class="ph rph"></div>
+            <div class="rrow edit-only">
+              <label class="up">拍收據/OCR<input type="file" accept="image/*" capture="environment" class="f-rec"></label>
+              <label class="up loot">拍戰利品<input type="file" accept="image/*" capture="environment" class="f-loot"></label>
+              <input type="number" class="amtv" placeholder="金額" value="${typeof r.amount==='number'?r.amount:''}">
+              <input type="time" class="atv" value="${r.at?hm(r.at):''}">
+            </div>
+            <div class="ph lph"></div>
+            <div class="meta">${r.at?'到店 '+hm(r.at)+'・':''}${typeof r.amount==='number'?'NT$ '+r.amount:''}</div>
+            <div class="rs"></div>
+          </div>
+        `}
+      </div>`;
+
+    if (!s.se){
+      const k = s.pid;
+      li.querySelector('.num').onclick = async () => {
+        if (!isAdmin()) return;
+        const arr = new Set(STATE.done || []);
+        arr.has(s.n) ? arr.delete(s.n) : arr.add(s.n);
+        STATE.done = [...arr];
+        renderAll();
+        await apiPost({ action: 'saveState', data: STATE });
+      };
+      const amtEl = li.querySelector('.amtv');
+      amtEl.onchange = async () => {
+        if (!isAdmin()) return;
+        const v = amtEl.value;
+        rec(k).amount = v === '' ? null : Math.max(0, Math.round(Number(v)));
+        renderAll();
+        await apiPost({ action: 'saveReceipt', key: k, data: rec(k) });
+      };
+      const atEl = li.querySelector('.atv');
+      atEl.onchange = async () => {
+        if (!isAdmin()) return;
+        if (!atEl.value) rec(k).at = null;
+        else {
+          const [hh,mm] = atEl.value.split(':').map(Number);
+          const d = new Date(STATE.start || Date.now()); d.setHours(hh,mm,0,0);
+          rec(k).at = d.getTime();
+        }
+        renderAll();
+        await apiPost({ action: 'saveReceipt', key: k, data: rec(k) });
+      };
+      const uploadHandler = async (file, kind) => {
+        if (!isAdmin() || !file) return;
+        const rs = li.querySelector('.rs');
+        rs.textContent = '上傳至雲端硬碟中…';
+        const blob = await shrinkBlob(file);
+        const b64 = await blobToBase64(blob);
+        const up = await apiPost({ action: 'uploadPhoto', base64: b64, mimeType: 'image/jpeg', filename: `${k}_${kind}_${Date.now()}.jpg` });
+        if (!up.ok) { rs.textContent = '上傳失敗'; return; }
+        const target = kind === 'loot' ? (rec(k).loot ||= []) : (rec(k).photos ||= []);
+        target.push({ id: up.id, url: up.url });
+        if (kind !== 'loot' && !rec(k).at) rec(k).at = Date.now();
+        if (kind !== 'loot'){
+          rs.textContent = 'OCR 辨識中…';
+          const amt = await ocrAmount(blob).catch(() => null);
+          if (amt && rec(k).amount == null) rec(k).amount = amt;
+          rs.textContent = amt ? `OCR 抓到 NT$ ${amt}（不準可直接改）` : 'OCR 未抓到，請手動輸入';
+        } else rs.textContent = '戰利品已存雲端硬碟';
+        await apiPost({ action: 'saveReceipt', key: k, data: rec(k) });
+        renderAll();
+      };
+      li.querySelector('.f-rec').onchange = e => { uploadHandler(e.target.files[0], 'rec'); e.target.value=''; };
+      li.querySelector('.f-loot').onchange = e => { uploadHandler(e.target.files[0], 'loot'); e.target.value=''; };
+
+      const paintImgs = (arr, sel, kind) => {
+        const box = li.querySelector(sel);
+        (arr || []).forEach(it => {
+          const im = document.createElement('img');
+          im.src = it.url; im.loading = 'lazy';
+          im.onclick = () => openViewer(k, it, kind);
+          box.appendChild(im);
+        });
+      };
+      paintImgs(r.photos, '.rph', 'rec');
+      paintImgs(r.loot, '.lph', 'loot');
+    }
+    ol.appendChild(li);
+  });
+
+  document.getElementById('sSpend').textContent = 'NT$ ' + sum.toLocaleString('zh-TW');
+  document.getElementById('sDone').textContent = doneCnt + ' / ' + (S.length - 2);
+  document.getElementById('sPer').textContent = (STATE.people > 0 && cnt) ? 'NT$ ' + Math.round(sum / STATE.people).toLocaleString('zh-TW') : '–';
+  renderMap();
+}
+
+function openViewer(k, item, kind){
+  const v = document.getElementById('viewer');
+  v.querySelector('img').src = item.url;
+  v.hidden = false;
+  document.getElementById('vDel').onclick = async () => {
+    if (!isAdmin()) return;
+    await apiPost({ action: 'deletePhoto', fileId: item.id });
+    const r = rec(k);
+    if (kind === 'loot') r.loot = (r.loot||[]).filter(x=>x.id!==item.id);
+    else r.photos = (r.photos||[]).filter(x=>x.id!==item.id);
+    await apiPost({ action: 'saveReceipt', key: k, data: r });
+    v.hidden = true;
+    renderAll();
+  };
+}
+document.getElementById('vClose').onclick = () => document.getElementById('viewer').hidden = true;
+
+document.getElementById('btnAdmin').onclick = () => {
+  const pw = prompt('輸入管理員密碼（防呆鎖）：');
+  if (pw && pw.trim()) { setAdminMode(pw.trim()); pullAll(); }
+};
+document.getElementById('btnLock').onclick = () => setAdminMode('');
+document.getElementById('btnSync').onclick = pullAll;
+document.getElementById('btnGo').onclick = async () => {
+  if (!isAdmin()) return;
+  STATE.start = Date.now();
+  renderAll();
+  await apiPost({ action: 'saveState', data: STATE });
+};
+document.getElementById('people').onchange = async e => {
+  if (!isAdmin()) return;
+  const n = Math.round(Number(e.target.value));
+  STATE.people = n > 0 ? n : null;
+  renderAll();
+  await apiPost({ action: 'saveState', data: STATE });
+};
+document.getElementById('btnWipe').onclick = async () => {
+  if (!isAdmin()) return;
+  if (!confirm('確定清空 Google Sheet 紀錄與雲端硬碟照片？')) return;
+  await apiPost({ action: 'wipeAll' });
+  STATE = { start: null, people: null, done: [] };
+  RECEIPTS = {};
+  renderAll();
+};
+
+pullAll();
+setInterval(() => { if (!isAdmin()) pullAll(); }, 30000);
+</script>
+</body>
+</html>
