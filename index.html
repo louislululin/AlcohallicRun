@@ -505,7 +505,7 @@ function startRun(){ if(RUN.start) return; RUN.start=Date.now(); RUN.folder=null
 function anyAt(){return S.some(s=>s.pid&&RC[s.pid]&&RC[s.pid].at);}
 function endRun(){ if(!RUN.start||RUN.end) return; RUN.end=Date.now(); saveRun(); updateTimes(); }
 function resumeRun(){ if(!RUN.end) return; RUN.end=null; saveRun(); updateTimes(); }
-function clearRun(){ RUN.start=null; RUN.end=null; RUN.folder=null; RUN.folderName=null; saveRun(); S.forEach(s=>{const r=s.pid&&RC[s.pid]; if(r&&r.at){ delete r.at; persist(s.pid); }}); updateTimes(); }
+function clearRun(){ markCleared(); RUN.start=null; RUN.end=null; RUN.folder=null; RUN.folderName=null; saveRun(); S.forEach(s=>{const r=s.pid&&RC[s.pid]; if(r&&r.at){ delete r.at; persist(s.pid); }}); updateTimes(); }
 function onStartInput(){
   const v=document.getElementById('start').value; if(!v) return;
   if(RUN.start){ RUN.start=dayAt(v,RUN.start); saveRun(); }
@@ -667,6 +667,14 @@ async function syncState(){
     dnote('雲端：已同步 '+hm(now)+'（'+RUN.folderName+'）');
   }catch(e){ dnote('雲端：同步失敗（'+((e&&e.message)||(e&&e.code)||'未知錯誤')+'），下次記錄會再試'); }
   finally{ syncing=false; if(syncAgain) scheduleSync(); }
+}
+function markCleared(){
+  const f=RUN.folder; if(!f||!mcp) return;
+  clearTimeout(syncTimer);
+  const now=Date.now();
+  driveCreate({title:'state-'+stamp(now,true)+'.json',parentId:f,contentMimeType:'application/json',textContent:JSON.stringify({v:1,cleared:true,savedAt:now,start:null,end:null,people:null,done:[],stops:[]}),disableConversionToGoogleType:true})
+    .then(()=>dnote('雲端：已通知看板「尚未開始」（資料保留在 '+(RUN.folderName||'雲端')+'）'))
+    .catch(e=>dnote('雲端：清除通知失敗（'+((e&&e.message)||'未知錯誤')+'）'));
 }
 function blobB64(b){ return new Promise((ok,no)=>{ const fr=new FileReader(); fr.onload=()=>ok(String(fr.result).split(',')[1]); fr.onerror=no; fr.readAsDataURL(b); }); }
 async function drivePhoto(k,assetId,blob,kind){
@@ -830,6 +838,7 @@ document.getElementById('wipeOk').onclick=async()=>{
   const b=document.getElementById('wipeOk'); b.disabled=true; b.textContent='清空中…';
   const ids=[];
   S.forEach(x=>{ if(!x.pid) return; const r=RC[x.pid]; if(r&&r.photos) ids.push(...r.photos); if(r&&r.loot) ids.push(...r.loot); RC[x.pid]={photos:[],autoById:{},amount:null,manual:false,loot:[]}; persist(x.pid); paint(x.pid); status(x.pid,''); });
+  markCleared();
   RUN.start=null; RUN.end=null; RUN.people=null; RUN.folder=null; RUN.folderName=null; document.getElementById('people').value=''; saveRun();
   done.clear(); save(); saveRun(); document.querySelectorAll('.stop.done').forEach(x=>x.classList.remove('done'));
   USED=[]; CUR={}; SERV={}; OPEN=[]; saveMix();
