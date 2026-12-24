@@ -648,8 +648,9 @@ function leaveStop(i){
   if(document.body.classList.contains('ro')||!RUN.start||RUN.end) return;
   const s=S[i]; const r=RC[s.pid]; if(!r||!r.at) return;
   if(!r.dep){
-    const miss=[]; if(!(r.photos&&r.photos.length)) miss.push('消費明細'); if(!(r.loot&&r.loot.length)) miss.push('戰利品');
-    if(miss.length){ askConfirm('還不能離店：「'+s.n+'. '+s.name+'」還沒拍'+miss.join('和')+'照片。','請先拍「'+miss.join('」和「')+'」，再按離店。',null); return; }
+    const miss=[]; if(!(r.photos&&r.photos.length)) miss.push('消費明細照片'); if(!(r.loot&&r.loot.length)) miss.push('戰利品照片');
+    const amtOk=typeof r.amount==='number'&&isFinite(r.amount)&&r.amount>0; if(!amtOk) miss.push('消費金額');
+    if(miss.length){ askConfirm('還不能離店：「'+s.n+'. '+s.name+'」還缺'+miss.join('、')+'。','請先補上「'+miss.join('」「')+'」，再按離店。',null); return; }
     r.dep=Date.now(); persist(s.pid); }
   const li=document.getElementById('st-'+i); if(li){ li.classList.add('col'); const h=li.querySelector('.hd'); if(h) h.setAttribute('aria-expanded','false'); }
   const ni=S.findIndex((x,k)=>k>i&&!x.se&&!(x.pid&&RC[x.pid]&&RC[x.pid].at)&&!done.has(x.n));
