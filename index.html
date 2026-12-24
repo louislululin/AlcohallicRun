@@ -188,6 +188,9 @@ body.ro .pbtns:not(:has(*:not([hidden]):not(.pickb):not(.beerb):not(.servl):not(
 .up{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;background:var(--accent2);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
 .up[hidden]{display:none}
 body.nost .up{opacity:.4;pointer-events:none;filter:grayscale(1)}
+body.nost .amtv{opacity:.45}
+.servs:disabled{opacity:.55}
+.pickb[hidden],.beerb[hidden]{display:none!important}
 .gatehint{display:none;font-size:13px;color:var(--mute);width:100%}
 body.nost:not(.ro) .gatehint{display:block}
 .up{position:relative}
@@ -216,6 +219,7 @@ body.nost:not(.ro) .gatehint{display:block}
 #clk .row button{flex:1;font-size:15px;font-weight:600}
 #clk .row .ok{background:#15803d;color:#fff;border-color:transparent}
 #clk .row .clr{color:#b91c1c}
+.nodrink{color:#dc2626;font-weight:800;font-size:16px;margin:4px 0 10px}
 #viewer{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;z-index:50}
 #viewer[hidden]{display:none}
 #viewer img{max-width:100%;max-height:78vh;border-radius:8px}
@@ -234,6 +238,7 @@ ul.tips li{margin-bottom:6px}
   <a class="ghbanner" id="ghLink" href="#" target="_blank" rel="noopener" hidden>沒有 Claude 帳號？點這裡看即時進度 →</a>
 
   <p class="sub">11 家店・步行約 <span id="sDist">–</span></p>
+  <p class="nodrink">禁止在超商內飲酒，避免造成店員困擾</p>
   <div class="stats">
     <div class="stat"><b id="sTime">–</b><span>預估用時</span></div>
     <div class="stat"><b id="sStart">–</b><span id="sStartL">開始時間</span></div>
@@ -388,7 +393,7 @@ function buildList(){
     const rc=s.se?(goRow||endRow):`<div class="rc" data-k="${s.pid}">
         <div class="ph"></div>
         <div class="rrow">
-          <span class="gatehint">按下「開始跑步」後才能拍照</span>
+          <span class="gatehint">按下「開始跑步」後才能拍照和填金額</span>
           <label class="up">拍攝消費明細<input class="rcin" type="file" accept="image/*" capture="environment"></label>
           <label class="amt">NT$ <input class="amtv" type="number" inputmode="numeric" min="0" placeholder="金額"></label>
           <span class="src"></span>
@@ -402,7 +407,7 @@ function buildList(){
       <div class="right"><div class="etal"></div><div class="eta"></div><div class="dist">${i?Math.round(legs[i]*DETOUR)+' m':''}</div>
       <button class="gm" type="button">看地圖 ↑</button></div>`;
     if(!s.se){
-      li.querySelector('.num').onclick=()=>{ if(document.body.classList.contains('ro')) return; done.has(s.n)?done.delete(s.n):done.add(s.n);save();saveRun();updateTimes();};
+      li.querySelector('.num').onclick=()=>{ if(document.body.classList.contains('ro')) return; done.has(s.n)?done.delete(s.n):done.add(s.n);save();saveRun();updateTimes();gateUploads();};
       li.querySelector('.rcin').onchange=e=>{const f=e.target.files[0]; e.target.value=''; if(f) onFile(s.pid,f);};
       li.querySelector('.lootin').onchange=e=>{const f=e.target.files[0]; e.target.value=''; if(f) onLoot(s.pid,f);};
       const hd=li.querySelector('.hd'); const setHd=()=>hd.setAttribute('aria-expanded',String(!li.classList.contains('col'))); setHd();
@@ -463,7 +468,8 @@ function parseHM(v){ v=(v||'').trim(); if(!v) return ''; const d=v.replace(/\D/g
   if(d.length===4){h=+d.slice(0,2);m=+d.slice(2);} else if(d.length===3){h=+d[0];m=+d.slice(1);} else if(d.length<=2){h=+d;m=0;} else return null;
   if(h>23||m>59) return null; return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'); }
 function hm(ts){const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
-function updateTimes(){
+function updateTimes(){ _updateTimes(); try{gateUploads();}catch(e){} }
+function _updateTimes(){
   const base=RUN.start||dayAt(PLAN);
   let t=base;
   S.forEach((s,i)=>{
@@ -489,9 +495,16 @@ const PLAN='20:00';
 const RUN={start:null,end:null,people:null,folder:null,folderName:null};
 let resetArm=0;
 function gateUploads(){
-  const off=!RUN.start;
+  const off=!RUN.start||!!RUN.end;
   document.body.classList.toggle('nost',off);
-  document.querySelectorAll('.rcin,.lootin').forEach(i=>{ i.disabled=off; });
+  document.querySelectorAll('.rcin,.lootin,.amtv').forEach(i=>{ i.disabled=off; });
+  document.querySelectorAll('.gatehint').forEach(h=>{ h.textContent=RUN.end?'路跑已結束，按「恢復跑步」後才能拍照和填金額':'按下「開始跑步」後才能拍照和填金額'; });
+  document.querySelectorAll('.stop:not(.se)').forEach(li=>{
+    const d=li.classList.contains('done');
+    const sv=li.querySelector('.servs'); if(sv) sv.disabled=d;
+    li.querySelectorAll('.pickb,.beerb').forEach(b=>{ b.hidden=d; });
+    li.classList.toggle('lock',d);
+  });
 }
 function updateRun(){
   gateUploads();
@@ -863,7 +876,7 @@ function navLinks(){
 document.getElementById('start').addEventListener('change',onStartInput);
 document.getElementById('start').addEventListener('input',onStartInput);
 document.addEventListener('click',e=>{
-  const b=e.target.closest('.go,.goclr,.clrok,.clrno'); if(!b) return;
+  const b=e.target.closest('.go,.goclr,.clrok,.clrno,.endb,.resb'); if(!b||b.disabled) return;
   if(b.classList.contains('endb')) return endRun();
   if(b.classList.contains('resb')) return resumeRun();
   if(b.classList.contains('go')) return startRun();
