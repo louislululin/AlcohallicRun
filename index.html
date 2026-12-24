@@ -52,6 +52,8 @@ ol.stops{list-style:none;margin:0;padding:0}
 .stop.hl,.hl{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:10px}
 .num{pointer-events:none;flex:0 0 32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;cursor:pointer;border:none}
 .stop.done .num{background:var(--done)}
+.stop.cur:not(.done) .num{background:#f97316;animation:curblink 1s ease-in-out infinite;box-shadow:0 0 0 0 rgba(249,115,22,.6)}
+@keyframes curblink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(249,115,22,.55)}50%{opacity:.45;box-shadow:0 0 0 7px rgba(249,115,22,0)}}
 .stop.done .name{text-decoration:line-through;color:var(--mute)}
 .se .num{background:#facc15;color:#111}
 .body{flex:1 1 0;min-width:0}
@@ -250,6 +252,9 @@ body.nost:not(.ro) .gatehint{display:block}
 #runner .wob{animation:drunk 3.7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes drunk{0%{transform:translate(0,0) rotate(0)}11%{transform:translate(2.5px,-1.5px) rotate(7deg)}23%{transform:translate(-1.5px,1px) rotate(-4deg)}34%{transform:translate(-3px,-2px) rotate(-9deg)}47%{transform:translate(1px,2.5px) rotate(3deg)}58%{transform:translate(3px,0) rotate(10deg)}70%{transform:translate(-1px,-2.5px) rotate(-2deg)}83%{transform:translate(-2.5px,1.5px) rotate(-8deg)}92%{transform:translate(1.5px,-1px) rotate(4deg)}100%{transform:translate(0,0) rotate(0)}}
 @media (prefers-reduced-motion:reduce){#runner .wob{animation:none}}
+.stop.noarr .up{opacity:.4;pointer-events:none;filter:grayscale(1)}
+.arrhint{display:none;font-size:13px;color:var(--mute);width:100%}
+body:not(.ro):not(.nost) .stop.noarr .arrhint{display:block}
 #prog{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#14532d;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 #prog[hidden]{display:none}
 #prog .pico{display:inline-block;position:relative;width:46px;height:30px;vertical-align:-7px;margin-right:6px}
@@ -451,7 +456,7 @@ function buildList(){
     const rc=s.se?(goRow||endRow):`<div class="rc" data-k="${s.pid}">
         <div class="ph"></div>
         <div class="rrow">
-          <span class="gatehint">按下「開始跑步」後才能拍照和填金額</span>
+          <span class="gatehint">按下「開始跑步」後才能拍照和填金額</span><span class="arrhint">按「到店」後才能拍照</span>
           <label class="up">拍攝消費明細<input class="rcin" type="file" accept="image/*" capture="environment"></label>
           <label class="amt">NT$ <input class="amtv" type="number" inputmode="numeric" min="0" placeholder="金額"></label>
           <span class="src"></span>
@@ -545,7 +550,9 @@ function _updateTimes(){
     if(el){ el.textContent=hm(t); el.classList.toggle('act',!!act); el.title=act?'實際時間':'預估時間'; }
     const lab=document.querySelector('#st-'+i+' .etal'); if(lab) lab.textContent=act?'實際':'預估';
     if(s.pid&&!s.se) rovUpdate(s.pid);
-    if(!s.se){ const li=document.getElementById('st-'+i); if(li) li.classList.toggle('done',isChecked(s)); }
+    if(!s.se){ const li=document.getElementById('st-'+i); if(li){ const arr=isChecked(s); li.classList.toggle('arrived',arr);
+      const later=S.some((x,k)=>k>i&&!x.se&&x.pid&&RC[x.pid]&&RC[x.pid].at);
+      li.classList.toggle('done',arr&&(!!(r&&r.dep)||later||!!RUN.end)); } }
     const atv=document.querySelector('#st-'+i+' .atv'); if(atv&&document.activeElement!==atv) atv.value=r&&r.at?hm(r.at):'';
     if(r&&r.at&&r.dep&&r.dep>=r.at) t=r.dep;
     else { t+=(s.stay!=null?s.stay:(s.se?0:STOP))*60000; if(live&&r&&r.at&&i===lastAct&&t<now) t=now; }
@@ -566,10 +573,12 @@ function gateUploads(){
   document.querySelectorAll('.rcin,.lootin,.amtv').forEach(i=>{ i.disabled=off; });
   document.querySelectorAll('.gatehint').forEach(h=>{ h.textContent=RUN.end?'路跑已結束，按「恢復跑步」後才能拍照和填金額':'按下「開始跑步」後才能拍照和填金額'; });
   document.querySelectorAll('.stop:not(.se)').forEach(li=>{
-    const d=li.classList.contains('done');
+    const d=li.classList.contains('arrived');
     const sv=li.querySelector('.servs'); if(sv) sv.disabled=d;
     li.querySelectorAll('.pickb,.beerb').forEach(b=>{ b.hidden=d; });
     li.classList.toggle('lock',d);
+    { const k0=keyOf(li); const r0=k0&&RC[k0]; const na=!off&&!(r0&&r0.at); li.classList.toggle('noarr',na);
+      li.querySelectorAll('.rcin,.lootin').forEach(x=>{ x.disabled=off||na; }); }
     const ab=li.querySelector('.arrs'); if(ab){ const k=keyOf(li); const r=k&&RC[k]; const run=RUN.start&&!RUN.end; ab.disabled=!run||!!(r&&r.at); ab.textContent=(r&&r.at)?'已到店':'到店'; }
     const lb=li.querySelector('.leaveb'); if(lb){ const k=keyOf(li); const r=k&&RC[k]; const run=RUN.start&&!RUN.end;
       if(r&&r.dep){ lb.disabled=false; lb.classList.add('left'); lb.textContent='已於 '+hm(r.dep)+' 離店'; }
@@ -638,7 +647,10 @@ function progState(){
 function leaveStop(i){
   if(document.body.classList.contains('ro')||!RUN.start||RUN.end) return;
   const s=S[i]; const r=RC[s.pid]; if(!r||!r.at) return;
-  if(!r.dep){ r.dep=Date.now(); persist(s.pid); }
+  if(!r.dep){
+    const miss=[]; if(!(r.photos&&r.photos.length)) miss.push('消費明細'); if(!(r.loot&&r.loot.length)) miss.push('戰利品');
+    if(miss.length){ askConfirm('還不能離店：「'+s.n+'. '+s.name+'」還沒拍'+miss.join('和')+'照片。','請先拍「'+miss.join('」和「')+'」，再按離店。',null); return; }
+    r.dep=Date.now(); persist(s.pid); }
   const li=document.getElementById('st-'+i); if(li){ li.classList.add('col'); const h=li.querySelector('.hd'); if(h) h.setAttribute('aria-expanded','false'); }
   const ni=S.findIndex((x,k)=>k>i&&!x.se&&!(x.pid&&RC[x.pid]&&RC[x.pid].at)&&!done.has(x.n));
   const nl=ni>=0?document.getElementById('st-'+ni):null;
@@ -678,7 +690,13 @@ function setPT(T,kind,txt){
       : kind==='clink' ? '<span class="m1">🍺</span><span class="m2">🍺</span><span class="spk">✨</span>' : '🏁'; }
   const tx=T.querySelector('.ptx'); if(tx.textContent!==txt) tx.textContent=txt;
 }
-function updateProg(){
+function markCur(){
+  let ci=-1; if(RUN.start&&!RUN.end){ try{ const ps=progState(); ci=(ps.jt&&!S[ps.j].se&&!ps.jd)?ps.j:ps.n; }catch(e){} }
+  S.forEach((s,i)=>{ if(s.se) return; const li=document.getElementById('st-'+i); if(li) li.classList.toggle('cur',i===ci); });
+}
+function updateProg(){ try{markCur();}catch(e){}
+  return _updateProg(); }
+function _updateProg(){
   const box=document.getElementById('prog'); if(!box) return;
   RUNNER_D=null; RUNNER_LBL='我們在這';
   if(!RUN.start){ box.hidden=true; placeRunner(); return; }
