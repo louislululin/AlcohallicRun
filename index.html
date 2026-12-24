@@ -9,21 +9,28 @@
 :root{
   --bg:#f7f5f0; --card:#ffffff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e4e1d8;
   --accent:#c2410c; --accent2:#0f766e; --route:#c2410c; --done:#9ca3af; --warn:#b45309; --warnbg:#fef3c7;
-  --land:#efeae0; --street:#ffffff; --casing:#d9d2c3; --streetTxt:#5b5b60; --water:#b9d8e8; --waterTxt:#3b7194; --wc:#2563eb; --gold:#e0a100; --spot:#be185d;
+  --land:#efeae0; --street:#ffffff; --casing:#d9d2c3; --streetTxt:#5b5b60; --water:#b9d8e8; --waterTxt:#3b7194; --wc:#2563eb; --gold:#e0a100; --spot:#0ea5e9;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme=light]){ --bg:#141416; --card:#1f1f23; --ink:#f2f2f2; --mute:#a1a1aa; --line:#33333a;
     --accent:#fb923c; --accent2:#2dd4bf; --route:#fb923c; --done:#52525b; --warn:#fbbf24; --warnbg:#3a2e10;
-    --land:#26262b; --street:#3d3d45; --casing:#1a1a1e; --streetTxt:#b4b4bc; --water:#1d3a4a; --waterTxt:#7fb6d4; --wc:#3b82f6; --gold:#f5b800; --spot:#f472b6; }
+    --land:#26262b; --street:#3d3d45; --casing:#1a1a1e; --streetTxt:#b4b4bc; --water:#1d3a4a; --waterTxt:#7fb6d4; --wc:#3b82f6; --gold:#f5b800; --spot:#7dd3fc; }
 }
 :root[data-theme=dark]{ --bg:#141416; --card:#1f1f23; --ink:#f2f2f2; --mute:#a1a1aa; --line:#33333a;
   --accent:#fb923c; --accent2:#2dd4bf; --route:#fb923c; --done:#52525b; --warn:#fbbf24; --warnbg:#3a2e10;
-  --land:#26262b; --street:#3d3d45; --casing:#1a1a1e; --streetTxt:#b4b4bc; --water:#1d3a4a; --waterTxt:#7fb6d4; --wc:#3b82f6; --gold:#f5b800; --spot:#f472b6; }
+  --land:#26262b; --street:#3d3d45; --casing:#1a1a1e; --streetTxt:#b4b4bc; --water:#1d3a4a; --waterTxt:#7fb6d4; --wc:#3b82f6; --gold:#f5b800; --spot:#7dd3fc; }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.5}
 .wrap{max-width:640px;margin:0 auto;padding:16px 14px 48px}
 h1{font-size:22px;margin:4px 0 2px}
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.hdl{flex:1 1 auto;min-width:0}
+.gpb{display:inline-block;margin:4px 0 2px;padding:8px 14px;border-radius:10px;background:#facc15;color:#111;font-weight:800;font-size:15px;cursor:pointer}
+body.ro .gpb{display:none}
+.gpst{font-size:12px;color:var(--mute);min-height:0}
+#gpImg{flex:0 0 auto;width:132px;height:96px;object-fit:cover;border-radius:12px;border:3px solid #facc15;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer}
+#gpImg[hidden]{display:none}
 .sub{color:var(--mute);font-size:14px;margin:0 0 14px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
 #people{width:100%;font-size:18px;font-weight:700;padding:2px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
@@ -40,14 +47,14 @@ svg{width:100%;height:auto;display:block;touch-action:manipulation}
 .nav a{display:block;text-align:center;padding:10px 6px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-size:14px;font-weight:600}
 .note{font-size:13px;color:var(--mute);margin-top:8px}
 ol.stops{list-style:none;margin:0;padding:0}
-.stop{display:flex;gap:10px;padding:10px 4px;border-top:1px solid var(--line);align-items:flex-start}
+.stop{display:flex;flex-wrap:wrap;gap:10px;padding:10px 4px;border-top:1px solid var(--line);align-items:flex-start}
 .stop:first-child{border-top:none}
 .stop.hl,.hl{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:10px}
 .num{flex:0 0 32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;cursor:pointer;border:none}
 .stop.done .num{background:var(--done)}
 .stop.done .name{text-decoration:line-through;color:var(--mute)}
 .se .num{background:var(--accent2)}
-.body{flex:1}
+.body{flex:1 1 0;min-width:0}
 .name{font-weight:700;font-size:15px}
 .addr{font-size:13px;color:var(--mute)}
 .meta{font-size:13px;color:var(--mute);margin-top:2px}
@@ -154,7 +161,9 @@ ol.mix li:first-child{border-top:none}
 .mx-t{font-size:13px;color:var(--mute);margin-top:2px}
 .mx-g{font-size:13px;font-weight:700;color:var(--accent2);padding:12px 2px 2px;border-top:2px solid var(--line)}
 ol.mix li.mx-g:first-child{border-top:none;padding-top:0}
-.atrow{margin-top:8px}
+.atrow{margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.atrow .amt{white-space:nowrap;display:flex;align-items:center;gap:4px}
+.atrow .atv{width:4.2em;padding:6px 2px}
 body.ro .atrow,body.ro .up.loot,body.ro .pickb,body.ro .beerb,body.ro .servl{display:none!important}
 body.ro .num{pointer-events:none}
 body.ro .pbtns:not(:has(*:not([hidden]):not(.pickb):not(.beerb):not(.servl):not(.loot))){display:none}
@@ -219,6 +228,26 @@ body.nost:not(.ro) .gatehint{display:block}
 #clk .row button{flex:1;font-size:15px;font-weight:600}
 #clk .row .ok{background:#15803d;color:#fff;border-color:transparent}
 #clk .row .clr{color:#b91c1c}
+.leaveb{display:block;width:100%;margin:10px 0 4px;min-height:48px;border:0;border-radius:12px;background:#facc15;color:#111;font-size:17px;font-weight:800;letter-spacing:.1em}
+.leaveb:disabled{background:var(--line);color:var(--mute);letter-spacing:0;font-size:15px}
+.leaveb.left{background:#e5e7eb;color:#374151}
+.stop.col .leaveb,body.ro .leaveb{display:none!important}
+.arrs{flex:0 0 auto;min-height:36px;padding:0 10px;border:0;border-radius:10px;background:#facc15;color:#111;font-size:15px;font-weight:800;vertical-align:middle}
+.sett{flex:0 0 auto;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:700}
+.arrs:disabled{background:var(--line);color:var(--mute);font-weight:600}
+.goclr,.clrbox{display:none!important}
+#prog{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#14532d;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+#prog[hidden]{display:none}
+#prog .pt{font-size:16px;font-weight:800;line-height:1.45}
+#prog .pbar{height:10px;border-radius:6px;background:rgba(255,255,255,.25);margin:8px 0 6px;overflow:hidden}
+#prog .pbar i{display:block;height:100%;width:0;background:#facc15;border-radius:6px;transition:width .6s}
+#prog .ps{font-size:13px;opacity:.9}
+#prog .depb{margin-top:10px;width:100%;min-height:46px;border:0;border-radius:12px;background:#facc15;color:#111;font-size:17px;font-weight:800}
+#prog .depb[hidden]{display:none}
+#prog .arrb{margin-top:10px;width:100%;min-height:46px;border:0;border-radius:12px;background:#facc15;color:#111;font-size:17px;font-weight:800}
+#prog .arrb[hidden]{display:none}
+#prog.atstore{background:#7c2d12}
+#prog.fin{background:#374151}
 .nodrink{color:#dc2626;font-weight:800;font-size:16px;margin:4px 0 10px}
 #viewer{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;z-index:50}
 #viewer[hidden]{display:none}
@@ -233,12 +262,13 @@ ul.tips li{margin-bottom:6px}
 </head>
 <body class="ro">
 <div class="wrap">
-  <h1>【聖誕酒精路跑】</h1>
+  <div class="hdr"><div class="hdl"><h1>【聖誕酒精路跑】</h1><label class="gpb">📸 出發前合照<input id="gpIn" type="file" accept="image/*" capture="environment" hidden></label><div class="gpst" id="gpSt"></div></div><img id="gpImg" alt="出發前合照" hidden></div>
   <p class="ronote" id="roNote">載入中…</p>
   <a class="ghbanner" id="ghLink" href="#" target="_blank" rel="noopener" hidden>沒有 Claude 帳號？點這裡看即時進度 →</a>
 
   <p class="sub">11 家店・步行約 <span id="sDist">–</span></p>
   <p class="nodrink">禁止在超商內飲酒，避免造成店員困擾</p>
+  <div id="prog" hidden aria-live="polite"><div class="pt"></div><div class="pbar"><i></i></div><div class="ps"></div><button class="depb" type="button" hidden>🚶 出發前往下一站</button><button class="arrb" type="button" hidden>📍 抵達</button></div>
   <div class="stats">
     <div class="stat"><b id="sTime">–</b><span>預估用時</span></div>
     <div class="stat"><b id="sStart">–</b><span id="sStartL">開始時間</span></div>
@@ -252,8 +282,8 @@ ul.tips li{margin-bottom:6px}
     <div class="runbar">
       <div class="rstats">
         <div><b id="rElapsed">–</b><span id="rElapsedL">目前用時</span></div>
-        <div><b id="rPace">–</b><span>平均配速</span></div>
-        <div><b id="rDist">–</b><span id="rDistL">已走距離</span></div>
+        <div><b id="rPace">–</b><span>每公里用時</span></div>
+        <div><b id="rDist">–</b><span id="rDistL">已走(km)</span></div>
       </div>
       <div class="rrow"><button class="go" type="button">開始跑步</button><button class="goclr" type="button" hidden>清除開始時間</button><button class="tool" id="btnPdf" type="button">下載紀錄 PDF</button><button class="tool danger" id="btnWipe" type="button">清空所有數據</button></div>
       <div class="clrbox wipebox" hidden><div>清除開始時間會一起清掉所有到店時間。請輸入密碼：</div><div class="rrow"><input class="clrpw wipepw" type="text" lang="zh-Hant" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="輸入密碼" aria-label="清除密碼"><button class="tool danger arm clrok" type="button">確認清除</button><button class="tool clrno" type="button">取消</button></div><div class="wipemsg clrmsg" aria-live="polite"></div></div>
@@ -268,7 +298,7 @@ ul.tips li{margin-bottom:6px}
     <h2 class="mh">路線圖<span class="mhs">點擊地圖可看詳細內容</span></h2>
     <svg id="map" viewBox="0 0 400 520" role="img" aria-label="路線示意圖"></svg>
     <div id="info" class="info" hidden aria-live="polite"></div>
-    <div class="legend">點地圖上的編號，會跳到下方列表那一家並自動展開。藍色 WC＝有廁所：貼在編號旁的是店內可借；單獨的藍框是公廁、麥當勞和捷運站。粉紅色 ★ 是沿路的知名小吃，標了 12/25（週五）的打烊時間。藍框和 ★ 點了都會開 Google 地圖。比例與方位依實際座標；底圖街道和路線是依店家座標手繪的示意，實際走法可點各店的地址，用 Google 地圖確認。</div>
+    <div class="legend">點地圖上的編號，會跳到下方列表那一家並自動展開。藍色 WC＝有廁所：貼在編號旁的是店內可借；單獨的藍框是公廁、麥當勞和捷運站。淺藍色小字是沿路的宵夜甜點店，標了 12/25（週五）的打烊時間。藍框和淺藍色店名點了都會開 Google 地圖。比例與方位依實際座標；底圖街道和路線是依店家座標手繪的示意，實際走法可點各店的地址，用 Google 地圖確認。</div>
   </div>
 
   <div class="card">
@@ -312,7 +342,7 @@ ul.tips li{margin-bottom:6px}
 <script>
 {
 const ROUTE = [
-  {n:"集",name:"集合：駁二 BANANA 音樂館",addr:"大義街 2 號 C6-1（大義倉庫群）",lat:22.6189994,lng:120.2850526,pid:"ChIJmaYcm2EDbjQRrHmopzJJB8U",se:1},
+  {n:"集",name:"集合：駁二 BANANA 音樂館",addr:"大義街 2 號 C6-1（大義倉庫群）",lat:22.6189994,lng:120.2850526,pid:"ChIJmaYcm2EDbjQRrHmopzJJB8U",se:1,mapAt:[22.61840,120.28468],mapNE:[12,-7]},
   {n:1,turn:"集合、上完廁所後，走到大義街往北",name:"OK 超商 駁二店",addr:"大義街 21 號",lat:22.6194357,lng:120.2849192,pid:"ChIJ-6dp4ncEbjQRptHXWNLf9qA",hours:"24 小時"},
   {via:1,lat:22.6212,lng:120.2862},{via:1,lat:22.6222,lng:120.2865},
   {n:2,turn:"大義街走到五福四路，就在路口",name:"7-11 福王門市",addr:"五福四路 92 號",lat:22.622169,lng:120.28673,pid:"ChIJX5een-kFbjQR6WVVD_T6aUI",hours:"24 小時"},
@@ -335,11 +365,11 @@ const S = ROUTE.filter(p=>!p.via);
 
 // 底圖：依座標手繪的主要街道（示意，非精確地圖）
 const STREETS=[
-  {name:"五福四路",w:9,pts:[[22.6214,120.2885],[22.6222,120.2860],[22.6233,120.2838],[22.6248,120.2809],[22.6263,120.2785]],lab:2,t:.4},
-  {name:"大公路",w:7,pts:[[22.6266,120.2853],[22.6310,120.2853]],lab:0,t:.3},
+  {name:"五福四路",w:9,pts:[[22.6214,120.2885],[22.6222,120.2860],[22.6233,120.2838],[22.6248,120.2809],[22.6263,120.2785]],lab:2,t:.62,below:1},
+  {name:"",w:7,pts:[[22.6266,120.2853],[22.6310,120.2853]],lab:0,t:.3},
   {name:"大仁路",w:5,pts:[[22.6248,120.2880],[22.6251,120.2851],[22.6260,120.2833],[22.6266,120.2815]],lab:1,t:.6},
   {name:"大智路",w:5,pts:[[22.6223,120.2857],[22.6231,120.2864],[22.6249,120.2869]],lab:1,t:.6},
-  {name:"駁遊路",w:5,pts:[[22.6198,120.2794],[22.6193,120.2812],[22.6186,120.2837],[22.6183,120.2852]],lab:1,t:.5},
+  {name:"駁遊路",w:5,pts:[[22.6198,120.2794],[22.6193,120.2812],[22.6186,120.2837],[22.6183,120.2852]],lab:0,t:.62},
   {name:"富野路",w:4,pts:[[22.6277,120.2878],[22.6278,120.2854],[22.6284,120.2815]],lab:1,t:.6},
   {name:"興華街",w:4,pts:[[22.6299,120.2872],[22.6299,120.2853],[22.6303,120.2830]],lab:0,t:.5},
   {name:"七賢三路",w:8,pts:[[22.6312,120.2853],[22.6302,120.2846],[22.6274,120.2827],[22.6248,120.2809],[22.6212,120.2797],[22.6198,120.2794]],lab:3,t:.5},
@@ -356,7 +386,7 @@ const SPOTS=[
 const TOILETS=[
   {name:"公共廁所（駁二大義）",note:"24 小時，集合後先上",lat:22.6188894,lng:120.2856244,pid:"ChIJZ-4l36wDbjQRDLiKQk6f55o",off:[30,-12],lab:"公廁"},
   {name:"麥當勞 新大勇店",note:"大勇路 120 號，第 4 家旁邊，週五營業到凌晨 4 點",lat:22.6252045,lng:120.2849148,pid:"ChIJw6LStnAEbjQROdBV9ju6DCI",off:[-34,-4],lab:"麥當勞"},
-  {name:"捷運鹽埕埔站",note:"終點，站內有廁所",lat:22.6235014,lng:120.2837767,pid:"ChIJz2CQF3cEbjQRsaYILt1u1r4",off:[24,14],lab:"捷運站"}
+  {name:"捷運鹽埕埔站",note:"終點，站內有廁所",lat:22.6235014,lng:120.2837767,pid:"ChIJz2CQF3cEbjQRsaYILt1u1r4",off:[24,-12],lab:"捷運站",anchor:"終",labR:1}
 ];
 const WATER=[
   {w:26,pts:[[22.6170,120.2905],[22.6200,120.2900],[22.6230,120.2896],[22.6270,120.2892],[22.6320,120.2888]]},
@@ -398,12 +428,13 @@ function buildList(){
           <label class="amt">NT$ <input class="amtv" type="number" inputmode="numeric" min="0" placeholder="金額"></label>
           <span class="src"></span>
         </div>
+        <button class="leaveb" type="button" disabled>離店</button>
         <div class="rov"></div>
         <div class="rs" aria-live="polite"></div>
       </div>`;
     li.innerHTML=`<button class="num" aria-label="打勾">${s.n}</button>
       <div class="body">${s.se?`<div class="name">${s.name}</div>`:`<button class="hd" type="button" aria-expanded="false"><span class="name">${s.name}</span><span class="chev" aria-hidden="true"></span></button>`}<div class="addr">${s.pid?`<a class="addrl" href="${gm(s)}" target="_blank" rel="noopener">${s.addr}</a>`:s.addr}</div>
-      <div class="meta">${s.hours||''}</div>${tags}${s.se?'':'<div class="atrow"><label class="amt">實際到店時間 <input class="atv" type="text" readonly placeholder="點選設定" autocomplete="off"></label></div><div class="pick"><div class="pbtns"><label class="servl">每人每杯 <select class="servs" aria-label="每人每杯份量"><option value="50">50cc</option><option value="100">100cc</option><option value="150">150cc</option><option value="200">200cc</option><option value="300">300cc</option></select></label><button class="pickb" type="button">喝啥調酒</button><button class="beerb" type="button">改喝啤酒</button><label class="up loot">拍攝戰利品<input class="lootin" type="file" accept="image/*" capture="environment"></label></div><div class="pickr" aria-live="polite"></div></div><div class="ph lootph"></div>'}${rc}</div>
+      <div class="meta">${s.hours||''}</div>${tags}${s.se?'':'<div class="atrow"><button class="arrs" type="button">到店</button><button class="sett" type="button">輸入到店時間</button></div><div class="pick"><div class="pbtns"><label class="servl">每人每杯 <select class="servs" aria-label="每人每杯份量"><option value="50">50cc</option><option value="100">100cc</option><option value="150">150cc</option><option value="200">200cc</option><option value="300">300cc</option></select></label><button class="pickb" type="button">喝啥調酒</button><button class="beerb" type="button">改喝啤酒</button><label class="up loot">拍攝戰利品<input class="lootin" type="file" accept="image/*" capture="environment"></label></div><div class="pickr" aria-live="polite"></div></div><div class="ph lootph"></div>'}${rc}</div>
       <div class="right"><div class="etal"></div><div class="eta"></div><div class="dist">${i?Math.round(legs[i]*DETOUR)+' m':''}</div>
       <button class="gm" type="button">看地圖 ↑</button></div>`;
     if(!s.se){
@@ -417,8 +448,10 @@ function buildList(){
         li.classList.toggle('col',!opening); setHd();
         OPEN=opening?[s.pid]:[]; try{localStorage.setItem('yc_open',JSON.stringify(OPEN));}catch(e){}
       };
+      li.querySelector('.leaveb').onclick=()=>leaveStop(i);
+      li.querySelector('.arrs').onclick=()=>arriveNow(i);
       const amt=li.querySelector('.amtv'); amt.onchange=()=>onAmount(s.pid,amt.value);
-      const atv=li.querySelector('.atv'); atv.onclick=()=>openClock(s.pid,atv);
+      li.querySelector('.sett').onclick=()=>openClock(s.pid,null);
       const sv=li.querySelector('.servs'); sv.value=String(SERV[s.pid]||100); sv.onchange=()=>{ SERV[s.pid]=Number(sv.value)||100; saveMix(); if(CUR[s.pid]!=null) showMix(li,CUR[s.pid]); };
       li.querySelector('.pickb').onclick=e=>pickMix(s.pid,li);
       li.querySelector('.beerb').onclick=()=>{ CUR[s.pid]='beer'; saveMix(); showMix(li,'beer'); };
@@ -471,9 +504,13 @@ function hm(ts){const d=new Date(ts); return String(d.getHours()).padStart(2,'0'
 function updateTimes(){ _updateTimes(); try{gateUploads();}catch(e){} }
 function _updateTimes(){
   const base=RUN.start||dayAt(PLAN);
-  let t=base;
+  let t=base; const live=RUN.start&&!RUN.end, now=Date.now();
+  let lastAct=-1; S.forEach((s,i)=>{ const r=!s.se&&s.pid&&RC[s.pid]; if(r&&r.at) lastAct=i; });
+  let pushed=false;
   S.forEach((s,i)=>{
     if(i) t+=legs[i]*DETOUR/SPEED*60000;
+    { const r0=!s.se&&s.pid&&RC[s.pid]; const isAct=(i===0&&RUN.start)||(r0&&r0.at)||(s.se&&s.n==='終'&&RUN.end);
+      if(live&&!isAct&&!pushed&&i>lastAct){ pushed=true; if(t<now) t=now; } }
     const isEnd=s.se&&s.n==='終'; const r=!s.se&&s.pid&&RC[s.pid]; const act=(i===0&&RUN.start)||(r&&r.at)||(isEnd&&RUN.end);
     if(i===0&&RUN.start) t=RUN.start; else if(isEnd&&RUN.end) t=RUN.end; else if(r&&r.at) t=r.at;
     const el=document.querySelector('#st-'+i+' .eta');
@@ -482,9 +519,10 @@ function _updateTimes(){
     if(s.pid&&!s.se) rovUpdate(s.pid);
     if(!s.se){ const li=document.getElementById('st-'+i); if(li) li.classList.toggle('done',done.has(s.n)||!!(r&&r.at)); }
     const atv=document.querySelector('#st-'+i+' .atv'); if(atv&&document.activeElement!==atv) atv.value=r&&r.at?hm(r.at):'';
-    t+=(s.stay!=null?s.stay:(s.se?0:STOP))*60000;
+    if(r&&r.at&&r.dep&&r.dep>=r.at) t=r.dep;
+    else { t+=(s.stay!=null?s.stay:(s.se?0:STOP))*60000; if(live&&r&&r.at&&i===lastAct&&t<now) t=now; }
   });
-  const d=Math.round((t-base)/60000);document.getElementById('sTime').textContent=Math.floor(d/60)+"'"+String(d%60).padStart(2,'0')+'"';
+  const d=Math.round((t-base)/60000);document.getElementById('sTime').textContent=Math.floor(d/60)+':'+String(d%60).padStart(2,'0')+':00';
   document.getElementById('sStart').textContent=hm(base); document.querySelectorAll('.stv').forEach(e=>e.textContent=hm(base)); document.getElementById('sStartL').textContent=RUN.start?'開始（實際）':'開始（預定）';
   document.getElementById('sEnd').textContent=hm(t);
   updateRun();
@@ -492,7 +530,7 @@ function _updateTimes(){
 }
 /* ---------- 跑步狀態 ---------- */
 const PLAN='20:00';
-const RUN={start:null,end:null,people:null,folder:null,folderName:null};
+const RUN={start:null,end:null,people:null,folder:null,folderName:null,group:null,groupDrive:null};
 let resetArm=0;
 function gateUploads(){
   const off=!RUN.start||!!RUN.end;
@@ -504,10 +542,14 @@ function gateUploads(){
     const sv=li.querySelector('.servs'); if(sv) sv.disabled=d;
     li.querySelectorAll('.pickb,.beerb').forEach(b=>{ b.hidden=d; });
     li.classList.toggle('lock',d);
+    const ab=li.querySelector('.arrs'); if(ab){ const k=keyOf(li); const r=k&&RC[k]; const run=RUN.start&&!RUN.end; ab.disabled=!run||!!(r&&r.at); ab.textContent=(r&&r.at)?'已到店':'到店'; }
+    const lb=li.querySelector('.leaveb'); if(lb){ const k=keyOf(li); const r=k&&RC[k]; const run=RUN.start&&!RUN.end;
+      if(r&&r.dep){ lb.disabled=false; lb.classList.add('left'); lb.textContent='已於 '+hm(r.dep)+' 離店'; }
+      else { lb.classList.remove('left'); lb.textContent=(r&&r.at)?'離店':'離店（到店後才能按）'; lb.disabled=!(run&&r&&r.at); } }
   });
 }
 function updateRun(){
-  gateUploads();
+  gateUploads(); try{updateProg();}catch(e){}
   document.querySelectorAll('.endb').forEach(b=>{ b.disabled=!RUN.start||!!RUN.end; b.textContent=RUN.end?'已於 '+hm(RUN.end)+' 結束':'路跑結束'; });
   document.querySelectorAll('.resb').forEach(b=>{ b.hidden=!RUN.end; });
   const go=[...document.querySelectorAll('.go')], clr=[...document.querySelectorAll('.goclr')];
@@ -524,21 +566,116 @@ function updateRun(){
   let j=-1; S.forEach((s,i)=>{const r=s.pid&&RC[s.pid]; if(r&&r.at&&r.at>st) j=i;});
   if(j<f1){P.textContent='第一站記錄後顯示';P.classList.add('wait');D.textContent='–';return;}
   P.classList.remove('wait');
-  const km=at[j]*DETOUR/1000, min=(RC[S[j].pid].at-st)/60000, pace=min/km;
-  const ps=Math.round(pace*60); P.textContent=Math.floor(ps/60)+':'+String(ps%60).padStart(2,'0')+'/km';
-  D.textContent=km.toFixed(2)+' km'; document.getElementById('rDistL').textContent='已走（到第 '+S[j].n+' 站）';
+  const aj=RC[S[j].pid].at; let stay=0;
+  S.forEach((x,i)=>{ if(x.se||i===j) return; const r=x.pid&&RC[x.pid]; if(!(r&&r.at&&r.at>st&&r.at<aj)) return;
+    const end=(r.dep&&r.dep>=r.at)?Math.min(r.dep,aj):Math.min(r.at+STOP*60000,aj); stay+=Math.max(0,end-r.at); });
+  const km=at[j]*DETOUR/1000, min=Math.max(0,aj-st-stay)/60000, pace=min/km;
+  const ps=Math.round(pace*60); P.textContent=Math.floor(ps/60)+':'+String(ps%60).padStart(2,'0');
+  D.textContent=km.toFixed(2);
+}
+
+/* ---------- 給遲到的人看的即時進度 ---------- */
+const FACE='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAB4AHgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5ymAEjLGDydoJ6+5qwoSNGkfooHH+fb+dVuVnjU44549anBDQQsANqrknsW7D86xex1LcmRUCMbgkP96Qg8lj0X2x3/GrttKB+/nKAkbYlPAx64/kP/r1lKyOw83LRRnLesjHr+tW0uHRi20F9ud55IHsOg9Kho0iyaSaae586aMkAgx7xyz9Afw5IGKtbDI0cOd0EfOR1Y9z9T90e2T3qtaxytJ5kxMjt91upA6ZqeaQ2MojGPk5K56n0/z61DfRFxj1ZqSu8dn9ntSof+N8chmPAH+ewqtpnh5Z52BG5FACgclh3OfU8fhU2kxNMEBOSclsd8/5/Wu40XSQqxOVCoDlv9oVk5uOiOiNNS1Zz8/g+2hFpbpnHmMxYdcbc4B+pxmtRvBKyWqzHcPNVWKlQ3b0PWui022j1PUprhV3W8ZWGJj/ABEZLY9v8BXSParHAEwDheo7VDqStuaKjC+x4nqvhv7EGQxieMA8hcEevFc9LGdORHJLW5J2yAblHqrA9Pp+tezarpvmK5wDwTXk2rwSaXfTx7FMEh+aN/uv7H0I7EdPpWlGo5aMwr0lHVGXNp4lYz2oVXT5yik4I/vKev4GpYbgqVu7ZvLnDfvEx1PqPqOo781JBCYQHsHaRfveUeJIz/Ue4/EVLFbx3XmSxALKwIePH3iOTj3HPHpW7fc54x10O48Py21/ZzyeZ5RZohJk8OrkLk+4YA/n60VlfDrFyt3BdOUg2xPgn7uJMn64wePc0VxS5oyaida5ZJOR525KzFsdxxUyMyqepAc4GP8APvUXmCSXJUMqqSM9yDViQk24bv04r0WeeuosQ3SJHwQpyyj19K0kXERK/wAb7cfQisux+S5XjA61t2WyRljPzEkEe5Hes56G1PU0dKiitvtV5MMxQRdCM8jn+f8ASufjleZ5LmQEmRzjPbPJrY1eUQ6YLUDm5kJYegU5rM+zNFNaWmzA3qp57tzWUO7Nqm6S6HYeG7dRG8rFVLKqDP8AtZz/AOOj9a6y9vfJSKxtPnupQeD/AMs07uR+g/GuS0eZoLowW8HnXBRPKjzgbtuMseyjua7PRNEeGTfLI0txIcyy4+839B2Armk9TrhtY1tJjGnW8UMeThenpn/JrShnaQNwQOmMUQaczZyB7H6VcW2CDZg8VGpbsZl1bkw9ABivPPG2hK0bzKgDY5LDg/j2/GvUZ4S52joO2ay9Y06OW2cSruLDFOMuV3InHmVj5zMklvNsfgg/jx0Yf4+lX7PWZ0mSWeKKby3HzsPmQjocjr+OeKl8W6W1lfMGHlkNlWxj9P8ACs7TV8278lxhJ4z+Y/zj6GvSupR5jylzRlynp+gWltp8Oo6tZxCaGYRlVZgPKD7ty++Dn9CaKpJqEWl6DYaSUmLTILhyFwMEbQAT1xj8cjmiuenC6uzWtKzsjzSWM29w8AYDOQc9j0rY02w+06czgAkRudo9On9f0q74s8PTRTTXsa/8fDZII5Un/wCvj86PDcwttEuZ3OZCHtwhPKseAf1J/Ctpy926M6S97UwIELFWHTPX2P8A+qr1rP8AZr2JmGE3fkO9RRMoKOnKoTjA6rk8069eNlBC4DjoOxHGfyoeug4u2pqaltl1FHfLLbqu1cdQAHP5syirOpaeIL6xQxs8ph3yAtjLt1/mPwFYNjeD7dFLdOTtZTk9gvb8wPyrfu7oXt2l6h4Vdwx6gisZJxsjphJSuzpPBUL2+oOZBunuI1YyEddvBUDsAe3tXpFgVQvuwNo5PUV51pDKtxFcxq5DJxz/ABHk5/Hn863pvEBsEWQggE4OOxrnbuzrjZRO/W4i27V++R2FPLLGm6ZhGB3Y4rynVviTc2zCOxhLN0I5Of8A61VLbXPE2vSqywT+X1OflA/WtI021dmMqyvaJ6+jW8wyk0bZGRyM1VvbQm2LEgg9COQa8+VdcLDz1VFHBwSDW9ol7NBi2mZj3yWLY/M1E4xSKjJs434naKZNLkvAMGIZzXHeCNB/ta/XztiQ2n753Y4GBgkH8Owr2Px7ZfaPCeoFB83kEjA7gZrlfh5p0A0BrNinm3UJcZwTvKkgfoD+NVGpy0mR7JTrK+xF4ung1vxNp95bWP2SGa0XMa/dBVmXIHRchQSBwDmirja7ptrd29lOoMtpGI2OcgMSWI/Ddj8KK2pOXIro5sTGCrSUXpcrS7Ly1dJB97jBrjtE0gPqd3YTs+1QsyoG2hs5Vs/pXXs6FECn5u9ZUsYsvEtnPyBdK0JPboT/ADAqpaJ2Jg1dJjz4bt3lYmNQONoAwMelc7cWWnQzvbzztM2cJ5ILnBPfFd/e6W91Zny2K5GDWBY6C2nzSgKJBICHDD73H6GsIVO7OqVLsjjLaHTJ7qPe0uxmYOCh6duldAmlWrBDp84kh7hT0pYPBZs51uBMdqEFEMfzHHIDHOP8a0rTSTC0koZsyktjaFwT3GP5VpUkujIpUpfaRo+FbaScpaszHy2yPyNX9a0Z4y7BnRSckA9aufD+y36moLck5x6nFdZ4g0sNcbMbvlwOK5JN3ujsilazPK3uY7J0gsrZZ7mU7Q8rHBz647VkT+PvFen3E9mk8Fo6SGMKluOoPA5yea7TVPDLQXHnhF3Ho2M8DpSwaNLNMtzJBbPMvCzGFd4/Eit6c4paq5jOjKXwuxXa98WQ3CKl9HejYC6vCqlGI5AI611vh6wvr0LNewCOQdgKTSdIZnBYjdnr3/OuzthDZIEYZIHasm1Iq3LotTG8R223w5qUbjcTbvtBHfHFcf4M06GW50eSOJo4xDEZCegfgEA98/1rvLwJcwTtIQY8ZIJ/hHNYVpbx6Z4GF5InkvZ7pItzdZJMBSfTnH5UkrqyKhLlk2+x5FLbpc67M0h/1kztyfVjRVv+zrazeO+u9WtBEOdsbeZI35cUV3866Hleze7LTORIpB4pdWQzWSXCA77aRZhjvg8j8v5VGnzuR6VrWUa+WwYBhjkHvTkJPU3tOlje2QjDKRkGpZ9OilOfLILdzWLpcos3Nvk7VA2ZOeK6e0CzgZY7vTNedKNmevTkpRuZb6QACQg+vWqs9ksKbiPwrsFgQLlsfTNYmuRqFCxrl3IAFF2y7WE8CsItZQbcknNdxqcG6UhhjnrXJ+ELWKLUleRgCrDFdzqUa5IXGW6Y5FUldEvRo564tYLjKuAxHHFQ/wDCOmMA5AU+lOv4JrGfzVPysduR0HpWjYX6GMALhjwxAqbWdmW1pdFBLY24wq7qDO6lgwC45681oXDKsZYcd+O9YN1NJvOR8ueT3qXoST3V9DbaTdzTOI41ifczdhtOf0rzjxpfX3i7wY95oF5HNp9rcBLu0TIlX+43PVM5/Suh8d+f/wAILrBg++LYs3spdVP868r8CeLZPDmpw/ZbQXD3Y8qcMpcFDwV2dCK6KMG4863Rx1qiT5HszBNzcvGIZIXjC5VgRjaKK7TXbrw7Pe3djqWk3FkwYiGSCYkRnPHDcgexorsUvKxxuPnc6CbR5radiVNS2ikSlSMGrem+NNO8S6qNMsUdd4wtxImQCemQKu2v9n6LJcweKLq2S6DYhaEkAHsSO4rCVVR0e5rGi5arYytTiNvJFIOo4OPQ1r6NdlSA5+lctrfj62sYZI7vSba4csUR4iyqV+vr3q5oOorqNjDeJuXeoJUjkGsqibXNY6KUlH3bnffaAyZ3AmsnUy8Q+04yE5xTLa4zjkfWrUt9bmIq43c4PtWCVjrUkcnbeMHstUYLHIsY5EhxtP4/41t3vjLUrqHFhGklweRufAx71ntokFxqAEcSgE9hxV2y0CW1vjsiBDcDA6VpaIlKRpaBq+rauywXtpGiA5kKsWGfrgV0MtkbM5X7prNszcWZLsmeOMdM0s/iEvujlZQ4PT1qXboHMy612uz5uaheNZMbsEt+gqibhWAZMEtUWoamLS3bH+sb5Rz3rPfQGx9/BHf+EvFEBI/fafKkWf8AZ+bP/fQH5V85abqs+kXD3NttE7bWUsM7f8mvep7xo9LmhBGJI9jf7vU14HF9nW+DzgGJQxx64PAruwq92SZ5+L0lFo7XVtVg8W6HHrGowj7XHiG6u7dcMP7rOnRh2yKKtaB44tI4o9Pn00w2dynlsWUeU2fVf65oq1Nw0syHBT1ujE0/xPH4clC2iO10ozJIhC/N6Z9K3tcij+I1vBf2AuGvUB8xXIbHGR+FeezJJpdx9muk2XCt+8zyRW74a0+6sF+3STzQRyZ8p45MY9yO/wBKc6aXvrcUKjl7klp+RdlWxi0iKG+s3XUYpNpNxPuiOO+3rn2pllr0ugXX2i+vXufPcRmJB8saDuB2xnoKxLrTLiW/kkhSR7dXJ8+Vup7nNO1IWiZJmVpwgXbn7p6mnyLbe4ud77WPVbe8F1bLNbMGBGeD1B71TuptWiDPbQRyYGSsjla8+8JeKDplwtrdSEW5Pyv/AM8z/h/KvWYHW9t0ePD8du9c1SDps66VVVNTmI9T8RTyKMw2xxwCxUfmOtaslx4qvESOS/tkUD5ipYlvrgCp59Ml4aF2ABzjg4pkel3Uj5a4mCnr82KSlHsd8ZxS6kSWOubfKOrSoCf4BgZ9gc1oReF5wVuJb+5mkAwfMYYP5CtLS9CeNhJsZmxwWOa2ZrCRYDLJgIo4X1rOUrvQio09TC3yW0XlIcEdTWfNKbi5Ubson6nuaXULrdK8URyOjt/SmWvyjNCVjDmuVfFGoCx0O4kU/N5ZA/GvF5lLGJRyTxXoHxC1INALZD94gGuAu8qyEHGO9ehho2jc83FyvOx0ugaVe3EkUtxeW6QZ/wBTJ86so9hxj8aKqtc+Xosn2ZCEbCMZCcgeoz1z+lFCg563sDqRhpa5v2tomt2J1JbSzW6IXFxMCd5HUhenFc5rDySavJHfyGKOPoEGN47HAooqKXxuJdX+GpFi0kujYTvKzuXy8UJ5Ygd8dhnFZWraYLCGFnkdp5F3vuGOtFFXF+9YiUU4XZmpyxNdr4C8aT6Vcpp9w263J/dsesZ9PcUUVrUipRaZhSk4yTR6zb61ZSxiRWTLD9anTU7VTzLGR160UV5qikevzuxKfGNnbqVLIw/UGsDX/GsupKLe1JRAeWU8Yoop8qRPM2UYXLRgdKlmuBBCTjHHaiil1Kex5j4nu/tWoKM55JrEvuv4UUV6dNWijyKrvJmh/ajSyrNOZGjiQKik/KQOOnTJooopciG6kkf/2Q==';
+let MAPXY=null, RUNNER_D=null, MAPXY_DONE=false, RUNNER_LBL='我們在這';
+function DP(p){ return p&&p.mapAt?{lat:p.mapAt[0],lng:p.mapAt[1]}:p; }
+function routeAt(d){
+  d=Math.max(0,Math.min(cum[cum.length-1],d));
+  let k=1; while(k<cum.length-1&&cum[k]<d) k++;
+  const a=DP(ROUTE[k-1]), b=DP(ROUTE[k]), seg=cum[k]-cum[k-1]||1, t=(d-cum[k-1])/seg;
+  return {lat:a.lat+(b.lat-a.lat)*t, lng:a.lng+(b.lng-a.lng)*t};
+}
+function placeRunner(){
+  const g=document.getElementById('runner'); if(!g||!MAPXY) return;
+  if(RUNNER_D==null){ g.style.display='none'; const tr=document.getElementById('trail'); if(tr) tr.setAttribute('points',''); return; }
+  const tr=document.getElementById('trail');
+  if(tr){ const D=Math.min(RUNNER_D,cum[cum.length-2]); const pts=[]; for(let k=0;k<cum.length-1&&cum[k]<=D;k++) pts.push(DP(ROUTE[k])); pts.push(routeAt(D)); tr.setAttribute('points',pts.map(q=>MAPXY.X(q).toFixed(1)+','+MAPXY.Y(q).toFixed(1)).join(' ')); }
+  const rl=g.querySelector('.rl'); if(rl&&rl.textContent!==RUNNER_LBL) rl.textContent=RUNNER_LBL;
+  const p=routeAt(RUNNER_D), px=MAPXY.X(p), py=MAPXY.Y(p); g.setAttribute('transform','translate('+px.toFixed(1)+','+py.toFixed(1)+')');
+  if(rl){ const w=RUNNER_LBL.length*11; if(px+w/2>392){ rl.setAttribute('text-anchor','end'); rl.setAttribute('x','14'); } else if(px-w/2<8){ rl.setAttribute('text-anchor','start'); rl.setAttribute('x','-14'); } else { rl.setAttribute('text-anchor','middle'); rl.setAttribute('x','0'); } } g.style.display='';
+}
+function stName(s){ return s.n==='終'?'終點 '+s.name:s.n==='集'?'集合點':'第 '+s.n+' 站 '+s.name; }
+function progState(){
+  const now=Date.now(), lo=RUN.start-6*3600000;
+  const vis=[]; S.forEach((s,i)=>{ if(s.se) return; const r=s.pid&&RC[s.pid]; if(r&&r.at&&r.at>=lo&&r.at<=now+60000) vis.push({i,at:r.at,dep:r.dep||null}); });
+  vis.sort((a,b)=>a.at-b.at||a.i-b.i);
+  let j=0, jt=RUN.start, jd=RUN.start;
+  let walk=0, dist=0, pd=RUN.start, px=0;
+  vis.forEach(v=>{ if(pd&&v.at>pd&&at[v.i]>px){ walk+=v.at-pd; dist+=at[v.i]-px; } j=v.i; jt=v.at; jd=(v.dep&&v.dep>=v.at)?v.dep:null; pd=jd||(v.at+STOP*60000); px=at[v.i]; });
+  S.forEach((s,i)=>{ if(!s.se&&i>j&&done.has(s.n)&&!(s.pid&&RC[s.pid]&&RC[s.pid].at)){ j=i; jt=null; jd=null; } });
+  let f=1; if(dist>30&&walk>0){ f=Math.min(2,Math.max(.6,(walk/60000)/(dist*DETOUR/SPEED))); }
+  const has=s=>{ const r=s.pid&&RC[s.pid]; return !!(r&&r.at&&r.at>=lo&&r.at<=now+60000); };
+  const n=S.findIndex((s,i)=>i>j&&(!s.se||s.n==='終')&&!has(s)&&!done.has(s.n));
+  return {j,jt,jd,n,f};
+}
+function leaveStop(i){
+  if(document.body.classList.contains('ro')||!RUN.start||RUN.end) return;
+  const s=S[i]; const r=RC[s.pid]; if(!r||!r.at) return;
+  if(!r.dep){ r.dep=Date.now(); persist(s.pid); }
+  const li=document.getElementById('st-'+i); if(li){ li.classList.add('col'); const h=li.querySelector('.hd'); if(h) h.setAttribute('aria-expanded','false'); }
+  const ni=S.findIndex((x,k)=>k>i&&!x.se&&!(x.pid&&RC[x.pid]&&RC[x.pid].at)&&!done.has(x.n));
+  const nl=ni>=0?document.getElementById('st-'+ni):null;
+  if(nl){ const h=nl.querySelector('.hd'); if(h&&nl.classList.contains('col')) h.click(); setTimeout(()=>jumpTo(nl),60); }
+  else { OPEN=[]; try{localStorage.setItem('yc_open','[]');}catch(e){} const e=document.getElementById('st-'+(S.length-1)); if(e) setTimeout(()=>jumpTo(e),60); }
+  updateTimes();
+}
+function stayTxt(r){ if(!r||!r.at||!r.dep||r.dep<r.at) return '–'; const m=Math.round((r.dep-r.at)/60000); return m>=60?Math.floor(m/60)+' 小時 '+(m%60)+' 分':m+' 分'; }
+function arriveNow(i){
+  if(document.body.classList.contains('ro')||!RUN.start||RUN.end) return;
+  const s=S[i]; if(!s) return;
+  if(s.n==='終'){ endRun(); const e=document.getElementById('st-'+i); if(e) setTimeout(()=>jumpTo(e),60); return; }
+  const r=rec(s.pid); if(!r.at){ r.at=Date.now(); delete r.dep; persist(s.pid); }
+  const li=document.getElementById('st-'+i);
+  if(li){ const h=li.querySelector('.hd'); if(h&&li.classList.contains('col')) h.click(); setTimeout(()=>jumpTo(li),60); }
+  updateTimes();
+}
+function departNow(){
+  if(document.body.classList.contains('ro')||!RUN.start||RUN.end) return;
+  const {j,jt}=progState(); const s=S[j]; if(s.se||!jt) return;
+  leaveStop(j);
+}
+
+function updateProg(){
+  const box=document.getElementById('prog'); if(!box) return;
+  RUNNER_D=null; RUNNER_LBL='我們在這';
+  if(!RUN.start){ box.hidden=true; placeRunner(); return; }
+  box.hidden=false;
+  const T=box.querySelector('.pt'), B=box.querySelector('.pbar i'), X=box.querySelector('.ps'), G=box.querySelector('.depb'), A=box.querySelector('.arrb');
+  box.classList.remove('atstore','fin'); G.hidden=true; A.hidden=true;
+  if(RUN.end){ RUNNER_D=at[S.length-1]; RUNNER_LBL='已抵達終點 🏁'; placeRunner(); box.classList.add('fin'); T.textContent='🏁 路跑已於 '+hm(RUN.end)+' 結束'; B.style.width='100%'; X.textContent='終點：'+S[S.length-1].name; return; }
+  const now=Date.now(); const {j,jt,jd,n,f}=progState(); const cur=S[j];
+  RUNNER_D=at[j]; placeRunner();
+  if(jt&&!cur.se&&!jd){
+    box.classList.add('atstore'); RUNNER_LBL='第 '+cur.n+' 站暢飲中 🍻'; placeRunner();
+    const stay=Math.max(0,Math.floor((now-jt)/60000));
+    T.textContent='🍻 正在 '+stName(cur);
+    B.style.width='0%';
+    X.textContent=hm(jt)+' 到店，已停留 '+stay+' 分鐘'+(n>=0?'。下一站：'+stName(S[n]):'');
+    G.hidden=document.body.classList.contains('ro');
+    return;
+  }
+  if(n<0){ RUNNER_D=at[S.length-1]; placeRunner(); T.textContent='已離開 '+stName(cur)+'，前往終點'; B.style.width='100%'; X.textContent=''; return; }
+  A.hidden=document.body.classList.contains('ro'); A.textContent=S[n].n==='終'?'🏁 抵達終點':'📍 抵達 第 '+S[n].n+' 站'; A.dataset.i=n;
+  const dep=cur.se?RUN.start:jd;
+  const legMin=Math.max(1,(at[n]-at[j])*DETOUR/SPEED*f);
+  const legM=Math.round((at[n]-at[j])*DETOUR);
+  T.textContent=(cur.se?'🚶 已從集合點出發':'🚶 已離開 '+stName(cur))+'，前往 '+stName(S[n]);
+  if(!dep){ B.style.width='0%'; X.textContent='這段約 '+legM+' 公尺'; return; }
+  const pct=Math.min(99,Math.max(0,Math.round((now-dep)/60000/legMin*100)));
+  B.style.width=pct+'%';
+  RUNNER_D=at[j]+(at[n]-at[j])*pct/100; placeRunner();
+  X.textContent=hm(dep)+' 出發，這段約 '+legM+' 公尺，已走約 '+pct+'%'+(pct>=99?'，快到了':'，預估 '+hm(dep+legMin*60000)+' 抵達');
 }
 function saveRun(){
   if(document.body.classList.contains('ro')) return;
   scheduleSync();
   if(!db){try{localStorage.setItem('yc_run',JSON.stringify(RUN));}catch(e){} return;}
-  queue._run=(queue._run||Promise.resolve()).then(()=>db.doc('run/state').set({start:RUN.start,end:RUN.end||null,people:RUN.people||null,done:[...done],folder:RUN.folder||null,folderName:RUN.folderName||null,updatedAt:Date.now()})).catch(()=>{document.getElementById('runNote').textContent='開始時間儲存失敗，請再按一次。';});
+  queue._run=(queue._run||Promise.resolve()).then(()=>db.doc('run/state').set({start:RUN.start,end:RUN.end||null,people:RUN.people||null,done:[...done],folder:RUN.folder||null,folderName:RUN.folderName||null,group:RUN.group||null,groupDrive:RUN.groupDrive||null,updatedAt:Date.now()})).catch(()=>{document.getElementById('runNote').textContent='開始時間儲存失敗，請再按一次。';});
 }
-function startRun(){ if(RUN.start) return; RUN.start=Date.now(); RUN.folder=null; RUN.folderName=null; document.getElementById('start').value=hm(RUN.start); saveRun(); updateTimes(); ensureFolder().then(()=>{ saveRun(); }).catch(()=>{}); }
+function startRun(){ if(RUN.start) return; RUN.start=Date.now(); RUN.folder=null; RUN.folderName=null; document.getElementById('start').value=hm(RUN.start); saveRun(); updateTimes(); ensureFolder().then(()=>{ saveRun(); groupToDrive(); }).catch(()=>{}); }
 function anyAt(){return S.some(s=>s.pid&&RC[s.pid]&&RC[s.pid].at);}
 function endRun(){ if(!RUN.start||RUN.end) return; RUN.end=Date.now(); saveRun(); updateTimes(); }
 function resumeRun(){ if(!RUN.end) return; RUN.end=null; saveRun(); updateTimes(); }
-function clearRun(){ markCleared(); RUN.start=null; RUN.end=null; RUN.folder=null; RUN.folderName=null; saveRun(); S.forEach(s=>{const r=s.pid&&RC[s.pid]; if(r&&r.at){ delete r.at; persist(s.pid); }}); updateTimes(); }
+function clearRun(){ markCleared(); RUN.start=null; RUN.end=null; RUN.folder=null; RUN.folderName=null; saveRun(); S.forEach(s=>{const r=s.pid&&RC[s.pid]; if(r&&(r.at||r.dep)){ delete r.at; delete r.dep; persist(s.pid); }}); updateTimes(); }
 function onStartInput(){
   const v=document.getElementById('start').value; if(!v) return;
   if(RUN.start){ RUN.start=dayAt(v,RUN.start); saveRun(); }
@@ -576,11 +713,14 @@ function drawClock(){
 function closeClock(){ if(CLK.el) CLK.el.hidden=true; }
 function onAt(k,val){
   const r=rec(k);
-  if(!val){ delete r.at; }
-  else { let ts=dayAt(val,RUN.start||Date.now()); if(RUN.start&&ts<RUN.start-6*3600000) ts+=86400000; r.at=ts; }
+  if(!val){ delete r.at; delete r.dep; }
+  else { let ts=dayAt(val,RUN.start||Date.now()); if(RUN.start&&ts<RUN.start-6*3600000) ts+=86400000; r.at=ts; if(r.dep&&r.dep<ts) delete r.dep; }
   persist(k); updateTimes();
 }
 setInterval(updateRun,1000);
+document.getElementById('gpIn').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) onGroup(f); };
+document.getElementById('gpImg').onclick=()=>{ if(!RUN.group) return; const v=document.getElementById('viewer'); v.querySelector('img').src=imgSrc(RUN.group); v.querySelector('.del').hidden=true; v.hidden=false; };
+setInterval(()=>{ if(RUN.start&&!RUN.end) updateTimes(); },20000);
 
 /* ---------- 消費明細 ---------- */
 const RC={};
@@ -611,7 +751,7 @@ function updateTotal(){
   document.getElementById('spendNote').textContent=n?`已記錄 ${n} 家`:'還沒有記錄';
 }
 function persist(k){
-  const r=rec(k); const now=Date.now(); LOCALTS[k]=now; const data={key:k,photos:[...r.photos],autoById:{...r.autoById},amount:r.amount,manual:!!r.manual,at:r.at||null,loot:[...(r.loot||[])],drive:{...(r.drive||{})},updatedAt:now};
+  const r=rec(k); const now=Date.now(); LOCALTS[k]=now; const data={key:k,photos:[...r.photos],autoById:{...r.autoById},amount:r.amount,manual:!!r.manual,at:r.at||null,dep:r.dep||null,loot:[...(r.loot||[])],drive:{...(r.drive||{})},updatedAt:now};
   scheduleSync();
   if(!db){ try{const all=JSON.parse(localStorage.getItem('yc_rc')||'{}'); all[k]=data; localStorage.setItem('yc_rc',JSON.stringify(all));}catch(e){} return Promise.resolve(); }
   queue[k]=(queue[k]||Promise.resolve()).then(()=>db.doc('receipts/'+k).set(data)).catch(e=>{status(k,'儲存失敗，請再試一次');});
@@ -650,6 +790,25 @@ async function onFile(k,file){
     else status(k,'看不出金額，請手動輸入。');
   }catch(e){ status(k,e&&e.code==='not_granted'?'沒有開啟自動辨識，請手動輸入金額。':'辨識失敗，請手動輸入金額。'); }
 }
+function paintGroup(){
+  const im=document.getElementById('gpImg'); if(!im) return;
+  if(RUN.group){ const src=imgSrc(RUN.group); if(im.getAttribute('src')!==src) im.src=src; im.hidden=false; } else { im.hidden=true; im.removeAttribute('src'); }
+  const ri=document.querySelector('#runner image'); if(ri){ const h=RUN.group?imgSrc(RUN.group):ri.dataset.face; if(ri.getAttribute('href')!==h) ri.setAttribute('href',h); }
+}
+async function onGroup(file){
+  const st=document.getElementById('gpSt');
+  if(!assets){ st.textContent='只有你的帳號能上傳合照'; return; }
+  st.textContent='合照上傳中…';
+  try{ const blob=await shrink(file); const up=await assets.upload(blob); RUN.group=up.id; RUN.groupDrive=null; saveRun(); paintGroup(); st.textContent=''; groupToDrive(); }
+  catch(e){ st.textContent='上傳失敗：'+((e&&e.message)||'請再試一次'); }
+}
+async function groupToDrive(){
+  if(!mcp||!RUN.start||!RUN.group||RUN.groupDrive) return;
+  try{ const folder=await ensureFolder(); const blob=await (await fetch(imgSrc(RUN.group))).blob();
+    const p=await driveCreate({title:'00_出發前合照.jpg',parentId:folder,contentMimeType:'image/jpeg',base64Content:await blobB64(blob),disableConversionToGoogleType:true});
+    RUN.groupDrive=p.id; saveRun();
+  }catch(e){ dnote('雲端：合照上傳失敗（'+((e&&e.message)||'未知錯誤')+'）'); }
+}
 async function onLoot(k,file){
   if(!assets) return;
   status(k,'戰利品上傳中…');
@@ -666,9 +825,10 @@ function applyState(j){
   const st=j&&j.state;
   RC_CLEAR();
   if(st){
-    RUN.start=st.start||null; RUN.end=st.end||null; RUN.people=st.people||null; done=new Set(st.done||[]); CUR={}; SERV={};
-    (st.stops||[]).forEach(x=>{ RC[x.pid]={photos:[...(x.photos||[])],loot:[...(x.loot||[])],autoById:{},amount:typeof x.amount==='number'?x.amount:null,manual:false,at:x.at||null,drive:{}}; if(x.mix!=null) CUR[x.pid]=x.mix; SERV[x.pid]=x.serv||100; });
-  } else { RUN.start=null; RUN.end=null; RUN.people=null; done=new Set(); CUR={}; SERV={}; }
+    RUN.start=st.start||null; RUN.end=st.end||null; RUN.people=st.people||null; RUN.group=st.group||null; done=new Set(st.done||[]); CUR={}; SERV={};
+    (st.stops||[]).forEach(x=>{ RC[x.pid]={photos:[...(x.photos||[])],loot:[...(x.loot||[])],autoById:{},amount:typeof x.amount==='number'?x.amount:null,manual:false,at:x.at||null,dep:x.dep||null,drive:{}}; if(x.mix!=null) CUR[x.pid]=x.mix; SERV[x.pid]=x.serv||100; });
+  } else { RUN.start=null; RUN.end=null; RUN.people=null; RUN.group=null; done=new Set(); CUR={}; SERV={}; }
+  paintGroup();
   document.getElementById('people').value=RUN.people||'';
   document.querySelectorAll('.stop').forEach(li=>{ const k=keyOf(li); if(!k) return; const sv=li.querySelector('.servs'); if(sv) sv.value=String(SERV[k]||100); if(CUR[k]==null){ const pr=li.querySelector('.pickr'); if(pr) pr.textContent=''; } });
   S.forEach(x=>x.pid&&!x.se&&paint(x.pid)); restoreMix(); updateTotal(); updateTimes();
@@ -713,9 +873,9 @@ function scheduleSync(){
   clearTimeout(syncTimer); syncTimer=setTimeout(syncState,2500);
 }
 function snapshot(){
-  return {v:1,savedAt:Date.now(),folder:RUN.folderName,start:RUN.start,end:RUN.end||null,people:RUN.people||null,done:[...done],
+  return {v:1,savedAt:Date.now(),folder:RUN.folderName,group:RUN.groupDrive||null,start:RUN.start,end:RUN.end||null,people:RUN.people||null,done:[...done],
     stops:S.filter(x=>!x.se).map(x=>{const r=RC[x.pid]||{}; const d=r.drive||{};
-      return {n:x.n,pid:x.pid,at:r.at||null,amount:typeof r.amount==='number'?r.amount:null,
+      return {n:x.n,pid:x.pid,at:r.at||null,dep:r.dep||null,amount:typeof r.amount==='number'?r.amount:null,
         photos:(r.photos||[]).map(id=>d[id]).filter(Boolean),loot:(r.loot||[]).map(id=>d[id]).filter(Boolean),
         mix:CUR[x.pid]!=null?CUR[x.pid]:null,serv:SERV[x.pid]||100};})};
 }
@@ -795,7 +955,7 @@ async function initCloud(){
     },err=>{clearTimeout(timer); note.textContent='讀取雲端資料失敗，請重新整理。';});
     db.collection('run').onSnapshot(snap=>{snap.docs.forEach(d=>{const v=d.data();
       if(d.id==='mix'){ USED=[...(v.used||[])]; CUR={...(v.cur||{})}; SERV={...(v.serv||{})}; document.querySelectorAll('.stop').forEach(li=>{ const k=keyOf(li); const sv=li.querySelector('.servs'); if(k&&sv) sv.value=String(SERV[k]||100); if(k&&CUR[k]==null){ const pr=li.querySelector('.pickr'); if(pr) pr.textContent=''; const pb=li.querySelector('.pickb'); if(pb) pb.textContent='喝啥調酒'; } }); restoreMix(); return; }
-      if(d.id==='state'||v.start!==undefined){ if(Array.isArray(v.done)){ done=new Set(v.done); } const sameRun=(v.start||null)===RUN.start; RUN.start=v.start||null; RUN.end=v.end||null; RUN.people=v.people||null; if(v.folder||!sameRun){ RUN.folder=v.folder||null; RUN.folderName=v.folderName||null; } const pe=document.getElementById('people'); if(document.activeElement!==pe) pe.value=RUN.people||''; if(RUN.start) document.getElementById('start').value=hm(RUN.start);}}); updateTimes();},()=>{});
+      if(d.id==='state'||v.start!==undefined){ if(Array.isArray(v.done)){ done=new Set(v.done); } const sameRun=(v.start||null)===RUN.start; RUN.start=v.start||null; RUN.end=v.end||null; RUN.people=v.people||null; RUN.group=v.group||null; RUN.groupDrive=v.groupDrive||null; paintGroup(); if(v.folder||!sameRun){ RUN.folder=v.folder||null; RUN.folderName=v.folderName||null; } const pe=document.getElementById('people'); if(document.activeElement!==pe) pe.value=RUN.people||''; if(RUN.start) document.getElementById('start').value=hm(RUN.start);}}); updateTimes();},()=>{});
   }catch(e){ clearTimeout(timer); note.textContent='讀取雲端資料失敗，請重新整理。'; }
 }
 
@@ -823,38 +983,51 @@ function renderMap(){
   STREETS.forEach(s=>{if(!s.name)return;const k=s.lab||0, a=P2(s.pts[k]), b=P2(s.pts[k+1]);
     const t=s.t??.5, x=X(a)+(X(b)-X(a))*t, y=Y(a)+(Y(b)-Y(a))*t;
     let ang=Math.atan2(Y(b)-Y(a),X(b)-X(a))*180/Math.PI; if(ang>90)ang-=180; if(ang<-90)ang+=180;
-    g+=`<text x="${x}" y="${y}" dy="-6" font-size="11" fill="${c('--streetTxt')}" text-anchor="middle" transform="rotate(${ang.toFixed(1)} ${x} ${y})" paint-order="stroke" stroke="${c('--land')}" stroke-width="3">${s.name}</text>`;});
+    g+=`<text x="${x}" y="${y}" dy="${s.below?15:-6}" font-size="11" fill="${c('--streetTxt')}" text-anchor="middle" transform="rotate(${ang.toFixed(1)} ${x} ${y})" paint-order="stroke" stroke="${c('--land')}" stroke-width="3">${s.name}</text>`;});
   const m100=100/111320*sc;
   g+=`<g font-size="11" fill="${c('--mute')}"><line x1="${W-P-m100}" y1="${H-14}" x2="${W-P}" y2="${H-14}" stroke="${c('--mute')}" stroke-width="2"/><text x="${W-P-m100}" y="${H-20}">100 m</text></g>`;
   g+=`<g fill="${c('--mute')}" font-size="12" font-weight="700"><text x="16" y="24">N ↑</text></g>`;
   const visited=s=>!!(s.pid&&RC[s.pid]&&RC[s.pid].at);
   let last=0; ROUTE.forEach((p,i)=>{ if(!p.via&&visited(p)) last=i; });
-  const pl=(arr,col,op)=>arr.length>1?`<polyline points="${arr.map(p=>X(p)+','+Y(p)).join(' ')}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="${op}"/>`:'';
-  g+=pl(ROUTE.slice(0,last+1),c('--done'),'.9')+pl(ROUTE.slice(last),c('--route'),'.85');
-  const OFF={};
+  const pl=(arr,col,op)=>arr.length>1?`<polyline points="${arr.map(p=>X(DP(p))+','+Y(DP(p))).join(' ')}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="${op}"/>`:'';
+  { const RT=ROUTE.slice(0,-1), L=Math.min(last,RT.length-1); g+=pl(RT.slice(0,L+1),c('--done'),'.9')+pl(RT.slice(L),c('--route'),'.85'); }
+  g+=`<polyline id="trail" points="" fill="none" stroke="${c('--done')}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`; MAPXY_DONE=true;
+  const OFF={'終':[24,-34],3:[-15,-3],6:[-20,-6]};
   SPOTS.forEach(t=>{const x=X(t),y=Y(t),bx=x+t.off[0],by=y+t.off[1];
     const href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t.name)+'&query_place_id='+t.pid;
-    g+=`<a href="${href}" target="_blank" rel="noopener" aria-label="在 Google 地圖開啟 ${t.name}"><g style="cursor:pointer"><line x1="${x}" y1="${y}" x2="${bx}" y2="${by}" stroke="${c('--spot')}" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="5" fill="${c('--spot')}" stroke="${c('--card')}" stroke-width="1.5"/>
-      <text x="${bx}" y="${by}" font-size="11" font-weight="700" fill="${c('--spot')}" text-anchor="${t.anchor}" paint-order="stroke" stroke="${c('--land')}" stroke-width="3.5">★ ${t.name}</text>
-      <text x="${bx}" y="${by+13}" font-size="10" font-weight="600" fill="${c('--spot')}" text-anchor="${t.anchor}" paint-order="stroke" stroke="${c('--land')}" stroke-width="3.5">${t.close}</text>
+    g+=`<a href="${href}" target="_blank" rel="noopener" aria-label="在 Google 地圖開啟 ${t.name}"><g style="cursor:pointer"><line x1="${x}" y1="${y}" x2="${bx}" y2="${by}" stroke="${c('--spot')}" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="4" fill="${c('--spot')}" stroke="${c('--card')}" stroke-width="1.5"/>
+      <text x="${bx}" y="${by}" font-size="9.5" font-weight="700" fill="${c('--spot')}" text-anchor="${t.anchor}" paint-order="stroke" stroke="${c('--land')}" stroke-width="3">${t.name}</text>
+      <text x="${bx}" y="${by+11}" font-size="8.5" font-weight="600" fill="${c('--spot')}" text-anchor="${t.anchor}" paint-order="stroke" stroke="${c('--land')}" stroke-width="3.5">${t.close}</text>
       <rect x="${t.anchor==='end'?bx-80:bx}" y="${by-12}" width="80" height="28" fill="transparent"/></g></a>`;});
   let lv=0; S.forEach((s,i)=>{ if(!s.se&&(visited(s)||done.has(s.n))) lv=i; });
-  const nextI=(RUN.start||last>0)?S.findIndex((s,i)=>i>lv&&!s.se&&!done.has(s.n)&&!visited(s)):-1;
+  let nextI=-1;
+  if(RUN.start&&!RUN.end){ try{ const ps=progState(); nextI=(ps.jt&&!S[ps.j].se&&!ps.jd)?ps.j:ps.n; }catch(e){} }
+  else if(!RUN.start&&last>0){ nextI=S.findIndex((s,i)=>i>lv&&!s.se&&!done.has(s.n)&&!visited(s)); }
+  S.forEach(q=>{ if(q.mapAt){ const m=P2(q.mapAt), ne=q.mapNE||[0,0]; OFF[q.n]=[X(m)+ne[0]-X(q),Y(m)+ne[1]-Y(q)];
+    g+=`<polyline points="${X(m)+ne[0]},${Y(m)+ne[1]} ${X(m)},${Y(m)}" fill="none" stroke="${RUN.start?c('--done'):c('--route')}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`; } });
+  { const e=S[S.length-1], pv=S[S.length-2], o=OFF[e.n]||[0,0];
+    g+=`<line x1="${X(pv)}" y1="${Y(pv)}" x2="${X(e)+o[0]}" y2="${Y(e)+o[1]}" stroke="${RUN.end?c('--done'):c('--route')}" stroke-width="3" stroke-linecap="round" opacity=".9"/>`; }
   S.forEach((s,i)=>{
-    if(s.n==='終'){g+=`<text x="${X(s)-16}" y="${Y(s)+4}" font-size="11" font-weight="700" fill="${c('--accent2')}" text-anchor="end">終點 鹽埕埔站 →</text>`;return;}
     const o=OFF[s.n]||[0,0]; const px=X(s)+o[0], py=Y(s)+o[1];
     const isNext=i===nextI;
-    const col=isNext?c('--gold'):s.se?(s.n!=='終'&&last>0?c('--done'):c('--accent2')):((done.has(s.n)||visited(s))?c('--done'):c('--accent'));
+    const col=s.se?'#facc15':isNext?c('--gold'):s.se?((s.n!=='終'&&last>0)||(s.n==='終'&&RUN.end)?c('--done'):c('--accent2')):((done.has(s.n)||visited(s))?c('--done'):c('--accent'));
     if(isNext) g+=`<circle class="pulse" cx="${px}" cy="${py}" r="11" fill="none" stroke="${c('--gold')}" stroke-width="3"/>`;
     g+=`<g class="pin" data-i="${i}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="20" fill="transparent"/><circle class="${isNext?'blink':''}" cx="${px}" cy="${py}" r="${s.se?13:11}" fill="${col}" stroke="${c('--card')}" stroke-width="2"/>
-      <text x="${px}" y="${py+4}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">${s.n}</text></g>`;
+      <text x="${px}" y="${py+4}" font-size="${s.se?12:11}" font-weight="700" fill="${s.se?'#111':'#fff'}" text-anchor="middle">${s.n==='集'?'起':s.n}</text></g>`;
+    if(s.se) g+=`<text x="${px-18}" y="${py+4}" font-size="12" font-weight="800" fill="#111" text-anchor="end" paint-order="stroke" stroke="${c('--land')}" stroke-width="3.5">${s.n==='集'?'Banana 音樂餐廳':'鹽埕埔站'}</text>`;
     if((s.tags||[]).some(t=>t[0]==='有廁所')) g+=`<g><rect x="${px+6}" y="${py-19}" width="20" height="13" rx="3" fill="${c('--wc')}" stroke="${c('--card')}" stroke-width="1.5"/><text x="${px+16}" y="${py-9.5}" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">WC</text></g>`;
   });
-  TOILETS.forEach((t,k)=>{const x=X(t),y=Y(t),bx=x+t.off[0],by=y+t.off[1];
+  TOILETS.forEach((t,k)=>{let x=X(t),y=Y(t);
+    if(t.anchor){ const e=S.find(q=>q.n===t.anchor), o=OFF[t.anchor]||[0,0]; const ex=X(e)+o[0], ey=Y(e)+o[1];
+      const href0='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t.name)+'&query_place_id='+t.pid;
+      g+=`<a href="${href0}" target="_blank" rel="noopener" aria-label="在 Google 地圖開啟 ${t.name}"><g class="wcp" data-k="${k}" style="cursor:pointer"><rect x="${ex+7}" y="${ey-20}" width="20" height="13" rx="3" fill="${c('--wc')}" stroke="${c('--card')}" stroke-width="1.5"/><text x="${ex+17}" y="${ey-10.5}" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">WC</text></g></a>`;
+      return; }
+    const bx=x+t.off[0],by=y+t.off[1];
     const href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t.name)+'&query_place_id='+t.pid;
     g+=`<a href="${href}" target="_blank" rel="noopener" aria-label="在 Google 地圖開啟 ${t.name}"><g class="wcp" data-k="${k}" style="cursor:pointer"><circle cx="${bx}" cy="${by+4}" r="20" fill="transparent"/><line x1="${x}" y1="${y}" x2="${bx}" y2="${by}" stroke="${c('--wc')}" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3.5" fill="${c('--wc')}"/>
-      <rect x="${bx-13}" y="${by-9}" width="26" height="18" rx="4" fill="${c('--wc')}" stroke="${c('--card')}" stroke-width="1.5"/><text x="${bx}" y="${by+4}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">WC</text><text x="${bx}" y="${by+21}" font-size="10" font-weight="700" fill="${c('--wc')}" text-anchor="middle" paint-order="stroke" stroke="${c('--land')}" stroke-width="3">${t.lab}</text></g></a>`;});
-  svg.innerHTML=g;
+      <rect x="${bx-13}" y="${by-9}" width="26" height="18" rx="4" fill="${c('--wc')}" stroke="${c('--card')}" stroke-width="1.5"/><text x="${bx}" y="${by+4}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">WC</text><text x="${t.labR?bx+17:bx}" y="${t.labR?by+4:by+21}" font-size="10" font-weight="700" fill="${c('--wc')}" text-anchor="${t.labR?'start':'middle'}" paint-order="stroke" stroke="${c('--land')}" stroke-width="3">${t.lab}</text></g></a>`;});
+  g+=`<g id="runner" style="display:none;pointer-events:none"><circle r="19" fill="#facc15" opacity=".35"><animate attributeName="r" values="17;26;17" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;.05;.45" dur="1.6s" repeatCount="indefinite"/></circle><defs><clipPath id="rclip"><circle r="15"/></clipPath></defs><circle r="16.5" fill="#facc15" stroke="#111" stroke-width="1.5"/><image data-face="${FACE}" href="${RUN.group?imgSrc(RUN.group):FACE}" x="-15" y="-15" width="30" height="30" clip-path="url(#rclip)" preserveAspectRatio="xMidYMid slice"/><text class="rl" y="-22" font-size="11" font-weight="800" text-anchor="middle" fill="#111" paint-order="stroke" stroke="#fff" stroke-width="3.5">我們在這</text></g>`;
+  svg.innerHTML=g; MAPXY={X,Y}; try{placeRunner();}catch(e){}
   svg.querySelectorAll('.pin').forEach(el=>el.onclick=()=>goStop(+el.dataset.i));
 }
 
@@ -876,6 +1049,8 @@ function navLinks(){
 document.getElementById('start').addEventListener('change',onStartInput);
 document.getElementById('start').addEventListener('input',onStartInput);
 document.addEventListener('click',e=>{
+  if(e.target.closest('.depb')) return departNow();
+  { const ab=e.target.closest('.arrb'); if(ab) return arriveNow(+ab.dataset.i); }
   const b=e.target.closest('.go,.goclr,.clrok,.clrno,.endb,.resb'); if(!b||b.disabled) return;
   if(b.classList.contains('endb')) return endRun();
   if(b.classList.contains('resb')) return resumeRun();
@@ -902,7 +1077,8 @@ document.getElementById('wipeOk').onclick=async()=>{
   const ids=[];
   S.forEach(x=>{ if(!x.pid) return; const r=RC[x.pid]; if(r&&r.photos) ids.push(...r.photos); if(r&&r.loot) ids.push(...r.loot); RC[x.pid]={photos:[],autoById:{},amount:null,manual:false,loot:[]}; persist(x.pid); paint(x.pid); status(x.pid,''); });
   markCleared();
-  RUN.start=null; RUN.end=null; RUN.people=null; RUN.folder=null; RUN.folderName=null; document.getElementById('people').value=''; saveRun();
+  if(RUN.group) ids.push(RUN.group);
+  RUN.start=null; RUN.end=null; RUN.people=null; RUN.folder=null; RUN.folderName=null; RUN.group=null; RUN.groupDrive=null; paintGroup(); document.getElementById('people').value=''; saveRun();
   done.clear(); save(); saveRun(); document.querySelectorAll('.stop.done').forEach(x=>x.classList.remove('done'));
   USED=[]; CUR={}; SERV={}; OPEN=[]; saveMix();
   document.querySelectorAll('.pickr').forEach(e=>e.textContent='');
@@ -930,25 +1106,25 @@ function buildReport(){
   let lastAt=null; S.forEach(x=>{const r=x.pid&&RC[x.pid]; if(r&&r.at&&(!lastAt||r.at>lastAt)) lastAt=r.at;});
   cell(lastAt?hm(lastAt):'–','最後到店');
   cell(document.getElementById('rElapsed').textContent,'用時');
-  cell(document.getElementById('rPace').textContent,'平均配速');
-  cell(document.getElementById('rDist').textContent,'已走距離');
+  cell(document.getElementById('rPace').textContent,'每公里用時');
+  cell(document.getElementById('rDist').textContent,'已走(km)');
   cell(RUN.people?String(RUN.people):'–','參加人數');
   cell(document.getElementById('sSpend').textContent,'總消費');
   cell(document.getElementById('sPer').textContent,'人均消費');
   const mb=add(R,'div','mapbox'); mb.appendChild(document.getElementById('map').cloneNode(true));
   add(R,'h2',null,'各站紀錄');
   const mixName=k=>{const c=CUR[k]; if(c==='beer') return '啤酒'; return (c!=null&&MIX[c]&&MIX[c].n)?MIX[c].n:'–';};
-  const tb=add(R,'table'); const hr=add(add(tb,'thead'),'tr'); ['#','店家','到店時間','調酒','金額'].forEach(h=>add(hr,'th',null,h));
+  const tb=add(R,'table'); const hr=add(add(tb,'thead'),'tr'); ['#','店家','到店','離店','停留','調酒','金額'].forEach(h=>add(hr,'th',null,h));
   const body=add(tb,'tbody');
   S.forEach(x=>{ if(x.se) return; const r=RC[x.pid]||{}; const tr=add(body,'tr');
-    add(tr,'td',null,String(x.n)); add(tr,'td',null,x.name); add(tr,'td',null,r.at?hm(r.at):'–'); add(tr,'td',null,mixName(x.pid)); add(tr,'td','n',typeof r.amount==='number'?'NT$ '+r.amount.toLocaleString('zh-TW'):'–'); });
+    add(tr,'td',null,String(x.n)); add(tr,'td',null,x.name); add(tr,'td',null,r.at?hm(r.at):'–'); add(tr,'td',null,(r.dep&&r.at&&r.dep>=r.at)?hm(r.dep):'–'); add(tr,'td',null,stayTxt(r)); add(tr,'td',null,mixName(x.pid)); add(tr,'td','n',typeof r.amount==='number'?'NT$ '+r.amount.toLocaleString('zh-TW'):'–'); });
   const pics=(arr)=>{const pc=add(R,'div','pics'); arr.forEach(id=>{const im=add(pc,'img'); im.src=imgSrc(id); im.crossOrigin='anonymous';});};
   const has=x=>{const r=RC[x.pid]||{}; return CUR[x.pid]!=null||(r.photos&&r.photos.length)||(r.loot&&r.loot.length);};
   const det=S.filter(x=>!x.se&&has(x));
   if(det.length){ add(R,'h2',null,'各站明細');
     det.forEach(x=>{
       const r=RC[x.pid]||{}; const sec=add(R,'div','sec');
-      add(sec,'div','sh',x.n+'. '+x.name+(r.at?'　到店 '+hm(r.at):'')+(typeof r.amount==='number'?'　NT$ '+r.amount.toLocaleString('zh-TW'):''));
+      add(sec,'div','sh',x.n+'. '+x.name+(r.at?'　到店 '+hm(r.at):'')+((r.dep&&r.at&&r.dep>=r.at)?'　離店 '+hm(r.dep)+'（停留 '+stayTxt(r)+'）':'')+(typeof r.amount==='number'?'　NT$ '+r.amount.toLocaleString('zh-TW'):''));
       const c=CUR[x.pid], ppl=RUN.people>0?RUN.people:1, sv=serving(x.pid);
       if(c==='beer'){ const tot=ppl*sv; add(sec,'div','sm','啤酒（'+ppl+' 人・每人 '+sv+'cc，共約 '+tot+'cc）：330ml × '+Math.ceil(tot/330)+' 罐，或 500ml × '+Math.ceil(tot/500)+' 罐'); }
       else if(c!=null&&MIX[c]&&MIX[c].p){ const m=MIX[c], A=mixAmounts(m,x.pid);
