@@ -50,7 +50,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 .stop{display:flex;flex-wrap:wrap;gap:10px;padding:10px 4px;border-top:1px solid var(--line);align-items:flex-start}
 .stop:first-child{border-top:none}
 .stop.hl,.hl{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:10px}
-.num{flex:0 0 32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;cursor:pointer;border:none}
+.num{pointer-events:none;flex:0 0 32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;cursor:pointer;border:none}
 .stop.done .num{background:var(--done)}
 .stop.done .name{text-decoration:line-through;color:var(--mute)}
 .se .num{background:#facc15;color:#111}
@@ -246,8 +246,25 @@ body.nost:not(.ro) .gatehint{display:block}
 #cfm button{flex:1;min-height:44px;border-radius:10px;font-size:16px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 #cfm button[hidden]{display:none}
 #cfm .yes{background:#b91c1c;color:#fff;border-color:transparent}
+#runner .bub{transition:opacity .25s}
+#runner .wob{animation:drunk 3.7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes drunk{0%{transform:translate(0,0) rotate(0)}11%{transform:translate(2.5px,-1.5px) rotate(7deg)}23%{transform:translate(-1.5px,1px) rotate(-4deg)}34%{transform:translate(-3px,-2px) rotate(-9deg)}47%{transform:translate(1px,2.5px) rotate(3deg)}58%{transform:translate(3px,0) rotate(10deg)}70%{transform:translate(-1px,-2.5px) rotate(-2deg)}83%{transform:translate(-2.5px,1.5px) rotate(-8deg)}92%{transform:translate(1.5px,-1px) rotate(4deg)}100%{transform:translate(0,0) rotate(0)}}
+@media (prefers-reduced-motion:reduce){#runner .wob{animation:none}}
 #prog{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#14532d;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 #prog[hidden]{display:none}
+#prog .pico{display:inline-block;position:relative;width:46px;height:30px;vertical-align:-7px;margin-right:6px}
+#prog .pico .rn{position:absolute;left:12px;top:0;font-size:24px;animation:runb .45s ease-in-out infinite alternate}
+#prog .pico .sw{position:absolute;left:4px;top:-2px;font-size:12px;animation:sweat .9s ease-out infinite}
+@keyframes runb{from{transform:scaleX(-1) translateY(0) rotate(-6deg)}to{transform:scaleX(-1) translateY(-4px) rotate(4deg)}}
+@keyframes sweat{0%{opacity:0;transform:translate(6px,4px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(-6px,-6px) scale(1)}}
+#prog .pico .m1,#prog .pico .m2{position:absolute;top:2px;font-size:22px;transform-origin:50% 90%}
+#prog .pico .m1{left:0;animation:clinkL 1.4s ease-in-out infinite}
+#prog .pico .m2{left:20px;animation:clinkR 1.4s ease-in-out infinite}
+#prog .pico .spk{position:absolute;left:15px;top:-8px;font-size:13px;opacity:0;animation:spark 1.4s ease-in-out infinite}
+@keyframes clinkL{0%,100%{transform:translateX(-2px) rotate(-12deg)}45%,55%{transform:translateX(5px) rotate(18deg)}}
+@keyframes clinkR{0%,100%{transform:scaleX(-1) translateX(-2px) rotate(-12deg)}45%,55%{transform:scaleX(-1) translateX(5px) rotate(18deg)}}
+@keyframes spark{0%,40%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.15)}70%,100%{opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){#prog .pico *{animation:none!important}}
 #prog .pt{font-size:16px;font-weight:800;line-height:1.45}
 #prog .pbar{height:10px;border-radius:6px;background:rgba(255,255,255,.25);margin:8px 0 6px;overflow:hidden}
 #prog .pbar i{display:block;height:100%;width:0;background:#facc15;border-radius:6px;transition:width .6s}
@@ -449,14 +466,7 @@ function buildList(){
       <div class="right"><div class="etal"></div><div class="eta"></div><div class="dist">${i?Math.round(legs[i]*DETOUR)+' m':''}</div>
       <button class="gm" type="button">看地圖 ↑</button></div>`;
     if(!s.se){
-      li.querySelector('.num').onclick=()=>{ if(document.body.classList.contains('ro')) return;
-        const r=RC[s.pid];
-        if(!isChecked(s)){
-          if(!(r&&r.at)){ askConfirm('「'+s.n+'. '+s.name+'」還沒有實際到店時間，不能打勾。','請先按「到店」，或用「輸入到店時間」補上時間。',null); return; }
-          delete r.unchk; persist(s.pid); done.add(s.n); save(); saveRun(); updateTimes(); gateUploads(); return; }
-        askConfirm('確認取消「'+s.n+'. '+s.name+'」的打勾嗎？','到店時間、照片和金額都會保留，之後可以再點數字重新打勾。', ()=>{
-          done.delete(s.n); if(r&&r.at){ r.unchk=true; persist(s.pid); } save(); saveRun(); updateTimes(); gateUploads(); });
-      };
+      li.querySelector('.num').onclick=null;
       li.querySelector('.rcin').onchange=e=>{const f=e.target.files[0]; e.target.value=''; if(f) onFile(s.pid,f);};
       li.querySelector('.lootin').onchange=e=>{const f=e.target.files[0]; e.target.value=''; if(f) onLoot(s.pid,f);};
       const hd=li.querySelector('.hd'); const setHd=()=>hd.setAttribute('aria-expanded',String(!li.classList.contains('col'))); setHd();
@@ -637,7 +647,7 @@ function leaveStop(i){
   updateTimes();
 }
 function stayTxt(r){ if(!r||!r.at||!r.dep||r.dep<r.at) return '–'; const m=Math.round((r.dep-r.at)/60000); return m>=60?Math.floor(m/60)+' 小時 '+(m%60)+' 分':m+' 分'; }
-function isChecked(s){ const r=s.pid&&RC[s.pid]; return done.has(s.n)||!!(r&&r.at&&!r.unchk); }
+function isChecked(s){ const r=s.pid&&RC[s.pid]; return !!(r&&r.at); }
 function askConfirm(msg,sub,yes){
   const c=document.getElementById('cfm'); c.querySelector('.msg').textContent=msg; const sb=c.querySelector('.sub'); sb.textContent=sub||''; sb.hidden=!sub;
   const no=c.querySelector('.no'), ok=c.querySelector('.yes');
@@ -662,6 +672,12 @@ function departNow(){
   leaveStop(j);
 }
 
+function setPT(T,kind,txt){
+  if(T.dataset.k!==kind){ T.dataset.k=kind; T.innerHTML='<span class="pico"></span><span class="ptx"></span>';
+    T.firstChild.innerHTML= kind==='run' ? '<span class="rn">🏃</span><span class="sw s1">💦</span>'
+      : kind==='clink' ? '<span class="m1">🍺</span><span class="m2">🍺</span><span class="spk">✨</span>' : '🏁'; }
+  const tx=T.querySelector('.ptx'); if(tx.textContent!==txt) tx.textContent=txt;
+}
 function updateProg(){
   const box=document.getElementById('prog'); if(!box) return;
   RUNNER_D=null; RUNNER_LBL='我們在這';
@@ -669,24 +685,24 @@ function updateProg(){
   box.hidden=false;
   const T=box.querySelector('.pt'), B=box.querySelector('.pbar i'), X=box.querySelector('.ps'), G=box.querySelector('.depb'), A=box.querySelector('.arrb');
   box.classList.remove('atstore','fin'); G.hidden=true; A.hidden=true;
-  if(RUN.end){ RUNNER_D=at[S.length-1]; RUNNER_LBL='已抵達終點 🏁'; placeRunner(); box.classList.add('fin'); T.textContent='🏁 路跑已於 '+hm(RUN.end)+' 結束'; B.style.width='100%'; X.textContent='終點：'+S[S.length-1].name; return; }
+  if(RUN.end){ RUNNER_D=at[S.length-1]; RUNNER_LBL='已抵達終點 🏁'; placeRunner(); box.classList.add('fin'); setPT(T,'fin','路跑已於 '+hm(RUN.end)+' 結束'); B.style.width='100%'; X.textContent='終點：'+S[S.length-1].name; return; }
   const now=Date.now(); const {j,jt,jd,n,f}=progState(); const cur=S[j];
   RUNNER_D=at[j]; placeRunner();
   if(jt&&!cur.se&&!jd){
     box.classList.add('atstore'); RUNNER_LBL='第 '+cur.n+' 站暢飲中 🍻'; placeRunner();
     const stay=Math.max(0,Math.floor((now-jt)/60000));
-    T.textContent='🍻 正在 '+stName(cur);
+    setPT(T,'clink','正在 '+stName(cur));
     B.style.width='0%';
     X.textContent=hm(jt)+' 到店，已停留 '+stay+' 分鐘'+(n>=0?'。下一站：'+stName(S[n]):'');
     G.hidden=document.body.classList.contains('ro');
     return;
   }
-  if(n<0){ RUNNER_D=at[S.length-1]; placeRunner(); T.textContent='已離開 '+stName(cur)+'，前往終點'; B.style.width='100%'; X.textContent=''; return; }
+  if(n<0){ RUNNER_D=at[S.length-1]; placeRunner(); setPT(T,'run','前往終點'); B.style.width='100%'; X.textContent=''; return; }
   A.hidden=document.body.classList.contains('ro'); A.textContent=S[n].n==='終'?'🏁 抵達終點':'📍 抵達 第 '+S[n].n+' 站'; A.dataset.i=n;
   const dep=cur.se?RUN.start:jd;
   const legMin=Math.max(1,(at[n]-at[j])*DETOUR/SPEED*f);
   const legM=Math.round((at[n]-at[j])*DETOUR);
-  T.textContent=(cur.se?'🚶 已從集合點出發':'🚶 已離開 '+stName(cur))+'，前往 '+stName(S[n]);
+  setPT(T,'run','前往 '+stName(S[n]));
   if(!dep){ B.style.width='0%'; X.textContent='這段約 '+legM+' 公尺'; return; }
   const pct=Math.min(99,Math.max(0,Math.round((now-dep)/60000/legMin*100)));
   B.style.width=pct+'%';
@@ -745,6 +761,30 @@ function onAt(k,val){
   else { let ts=dayAt(val,RUN.start||Date.now()); if(RUN.start&&ts<RUN.start-6*3600000) ts+=86400000; r.at=ts; delete r.unchk; if(r.dep&&r.dep<ts) delete r.dep; }
   persist(k); updateTimes();
 }
+
+/* ---------- 醉漢對話框 ---------- */
+const BUBS=['好醉','再來喝','我在哪','你是誰','喝太多','❤️','💔'];
+const BPOS=[[22,-10,1],[-22,-10,-1],[22,16,1],[-22,16,-1]];
+let bubLast=-1;
+function bubTick(){
+  const g=document.querySelector('#runner .bub'), rn=document.getElementById('runner');
+  if(g&&rn&&rn.style.display!=='none'&&Math.random()<.85){
+    let k; do{ k=Math.floor(Math.random()*BUBS.length); }while(k===bubLast&&BUBS.length>1); bubLast=k;
+    const m=/translate\(([-\d.]+),([-\d.]+)\)/.exec(rn.getAttribute('transform')||''); const rx=m?+m[1]:200, ry=m?+m[2]:200;
+    let cand=BPOS.filter(q=>!(rx>320&&q[2]>0)&&!(rx<80&&q[2]<0)&&!(ry<30&&q[1]<0)&&!(ry>490&&q[1]>0)); if(!cand.length) cand=BPOS;
+    const t=BUBS[k], [x,y,dir]=cand[Math.floor(Math.random()*cand.length)];
+    const emoji=/^\p{Extended_Pictographic}/u.test(t);
+    const w=emoji?26:t.length*11+14, h=20;
+    const bx=dir>0?x:x-w, by=y-h/2;
+    const rc=g.querySelector('rect'); rc.setAttribute('x',bx); rc.setAttribute('y',by); rc.setAttribute('width',w); rc.setAttribute('height',h);
+    const tx=g.querySelector('text'); tx.textContent=t; tx.setAttribute('x',bx+w/2); tx.setAttribute('y',y+.5); tx.setAttribute('text-anchor','middle'); tx.setAttribute('font-size',emoji?13:11);
+    const tip=dir>0?`M${x+1},${y+3} L${x-6},${y+6} L${x+4},${y+7}`:`M${x-1},${y+3} L${x+6},${y+6} L${x-4},${y+7}`;
+    g.querySelector('path').setAttribute('d',tip);
+    g.style.display='';
+  } else if(g){ g.style.display='none'; }
+  setTimeout(bubTick,2000+Math.random()*1500);
+}
+setTimeout(bubTick,1500);
 setInterval(updateRun,1000);
 document.getElementById('gpIn').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) onGroup(f); };
 document.getElementById('gpImg').onclick=()=>{ if(!RUN.group) return; const v=document.getElementById('viewer'); v.querySelector('img').src=imgSrc(RUN.group); v.querySelector('.del').hidden=true; v.hidden=false; };
@@ -1054,7 +1094,7 @@ function renderMap(){
     const href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t.name)+'&query_place_id='+t.pid;
     g+=`<a href="${href}" target="_blank" rel="noopener" aria-label="在 Google 地圖開啟 ${t.name}"><g class="wcp" data-k="${k}" style="cursor:pointer"><circle cx="${bx}" cy="${by+4}" r="20" fill="transparent"/><line x1="${x}" y1="${y}" x2="${bx}" y2="${by}" stroke="${c('--wc')}" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3.5" fill="${c('--wc')}"/>
       <rect x="${bx-13}" y="${by-9}" width="26" height="18" rx="4" fill="${c('--wc')}" stroke="${c('--card')}" stroke-width="1.5"/><text x="${bx}" y="${by+4}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">WC</text><text x="${t.labR?bx+17:bx}" y="${t.labR?by+4:by+21}" font-size="10" font-weight="700" fill="${c('--wc')}" text-anchor="${t.labR?'start':'middle'}" paint-order="stroke" stroke="${c('--land')}" stroke-width="3">${t.lab}</text></g></a>`;});
-  g+=`<g id="runner" style="display:none;pointer-events:none"><circle r="19" fill="#facc15" opacity=".35"><animate attributeName="r" values="17;26;17" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;.05;.45" dur="1.6s" repeatCount="indefinite"/></circle><defs><clipPath id="rclip"><circle r="15"/></clipPath></defs><circle r="16.5" fill="#facc15" stroke="#111" stroke-width="1.5"/><image data-face="${FACE}" href="${RUN.group?imgSrc(RUN.group):FACE}" x="-15" y="-15" width="30" height="30" clip-path="url(#rclip)" preserveAspectRatio="xMidYMid slice"/><text class="rl" y="-22" font-size="11" font-weight="800" text-anchor="middle" fill="#111" paint-order="stroke" stroke="#fff" stroke-width="3.5">我們在這</text></g>`;
+  g+=`<g id="runner" style="display:none;pointer-events:none"><circle r="19" fill="#facc15" opacity=".35"><animate attributeName="r" values="17;26;17" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;.05;.45" dur="1.6s" repeatCount="indefinite"/></circle><defs><clipPath id="rclip"><circle r="15"/></clipPath></defs><g class="wob"><circle r="16.5" fill="#facc15" stroke="#111" stroke-width="1.5"/><image data-face="${FACE}" href="${RUN.group?imgSrc(RUN.group):FACE}" x="-15" y="-15" width="30" height="30" clip-path="url(#rclip)" preserveAspectRatio="xMidYMid slice"/></g><g class="bub" style="display:none"><rect rx="7" ry="7" fill="#fff" stroke="#111" stroke-width="1.2"/><path fill="#fff" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/><text font-size="11" font-weight="800" fill="#111" dominant-baseline="central"></text></g><text class="rl" y="-22" font-size="11" font-weight="800" text-anchor="middle" fill="#111" paint-order="stroke" stroke="#fff" stroke-width="3.5">我們在這</text></g>`;
   svg.innerHTML=g; MAPXY={X,Y}; try{placeRunner();}catch(e){}
   svg.querySelectorAll('.pin').forEach(el=>el.onclick=()=>goStop(+el.dataset.i));
 }
