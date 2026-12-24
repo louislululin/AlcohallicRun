@@ -255,6 +255,17 @@ body.nost:not(.ro) .gatehint{display:block}
 .stop.noarr .up{opacity:.4;pointer-events:none;filter:grayscale(1)}
 .arrhint{display:none;font-size:13px;color:var(--mute);width:100%}
 body:not(.ro):not(.nost) .stop.noarr .arrhint{display:block}
+#gate{position:fixed;inset:0;z-index:100;background:var(--bg,#f6f3ee);display:flex;align-items:center;justify-content:center;padding:24px}
+#gate[hidden]{display:none}
+#gate .gbox{width:100%;max-width:380px;text-align:center}
+#gate .gt{font-size:24px;font-weight:900;margin-bottom:28px}
+#gate .gq{font-size:22px;font-weight:800;margin-bottom:22px}
+#gate .gbtn{display:block;text-decoration:none;border-radius:16px;padding:18px 16px;margin:0 0 14px;font-size:18px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#gate .gbtn b{display:block;font-size:28px;margin-bottom:4px}
+#gate .gno{background:#facc15;color:#111}
+#gate .gyes{background:#fff;color:#111;border:2px solid #111}
+#gate .gnote{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.5}
+body.gated{overflow:hidden}
 #prog{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#14532d;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 #prog[hidden]{display:none}
 #prog .pico{display:inline-block;position:relative;width:46px;height:30px;vertical-align:-7px;margin-right:6px}
@@ -370,6 +381,13 @@ ul.tips li{margin-bottom:6px}
 </div>
 <div id="clk" hidden role="dialog" aria-label="設定實際到店時間"><div class="sheet"><div class="ttl"></div><div class="big"><span class="bh">00</span>:<span class="bm">00</span></div><div class="lab">時（24 小時制）</div><div class="grid gh"></div><div class="lab">分</div><div class="grid gm5"></div><div class="row"><button type="button" class="m1">－1 分</button><button type="button" class="p1">＋1 分</button><button type="button" class="now">現在</button></div><div class="row"><button type="button" class="clr">清除</button><button type="button" class="cancel">取消</button><button type="button" class="ok">確定</button></div></div></div>
 <div id="cfm" hidden role="dialog" aria-modal="true"><div class="box"><div class="msg"></div><div class="sub"></div><div class="row"><button type="button" class="no">不要</button><button type="button" class="yes">確認取消</button></div></div></div>
+<div id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateQ"><div class="gbox">
+  <div class="gt">【聖誕酒精路跑】</div>
+  <div class="gq" id="gateQ">你有 Claude 帳號嗎？</div>
+  <a class="gbtn gno" id="gateNo" href="#" target="_blank" rel="noopener"><b>沒有</b><span>直接看即時進度 →</span></a>
+  <a class="gbtn gyes" href="https://claude.ai/login" target="_blank" rel="noopener"><b>有</b><span>先登入 Claude →</span></a>
+  <div class="gnote">選「有」的人：登入後，請回到 Line 重新點一次這個連結。</div>
+</div></div>
 <div id="viewer" hidden role="dialog" aria-label="消費明細照片"><img alt="消費明細"><div class="bar"><button class="close" type="button">關閉</button><button class="del" type="button">刪除這張</button></div></div>
 
 <script>
@@ -782,7 +800,7 @@ function onAt(k,val){
 }
 
 /* ---------- 醉漢對話框 ---------- */
-const BUBS=['好醉','再來喝','我在哪','你是誰','喝太多','❤️','💔'];
+const BUBS=['好醉','再來喝','我在哪','你是誰','喝太多','❤️','💔','誰帶我回家','🍺','🍷','誰愛我？'];
 const BPOS=[[22,-10,1],[-22,-10,-1],[22,16,1],[-22,16,-1]];
 let bubLast=-1;
 function bubTick(){
@@ -933,7 +951,7 @@ async function initWeb(){
   pull(); setInterval(()=>{ if(!document.hidden) pull(); },20000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pull(); });
 }
-function showGh(){ const a=document.getElementById('ghLink'); if(GITHUB_URL&&/^https:\/\//.test(GITHUB_URL)){ a.href=GITHUB_URL; a.hidden=false; } }
+function showGh(){ const a=document.getElementById('ghLink'); if(GITHUB_URL&&/^https:\/\//.test(GITHUB_URL)){ a.href=GITHUB_URL; a.hidden=false; const g=document.getElementById('gate'); document.getElementById('gateNo').href=GITHUB_URL; g.hidden=false; document.body.classList.add('gated'); } }
 const DRIVE_ROOT='1-i2j6ct7gmJRA4vOuZ4vkRnV7e74yB2o';
 let syncTimer=null, folderP=null, syncing=false, syncAgain=false;
 function stamp(ts,ms){ const d=new Date(ts), p=n=>String(n).padStart(2,'0'); return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+(ms?'-'+String(d.getMilliseconds()).padStart(3,'0'):''); }
