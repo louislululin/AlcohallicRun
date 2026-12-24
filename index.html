@@ -53,7 +53,7 @@ ol.stops{list-style:none;margin:0;padding:0}
 .num{flex:0 0 32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;cursor:pointer;border:none}
 .stop.done .num{background:var(--done)}
 .stop.done .name{text-decoration:line-through;color:var(--mute)}
-.se .num{background:var(--accent2)}
+.se .num{background:#facc15;color:#111}
 .body{flex:1 1 0;min-width:0}
 .name{font-weight:700;font-size:15px}
 .addr{font-size:13px;color:var(--mute)}
@@ -236,6 +236,16 @@ body.nost:not(.ro) .gatehint{display:block}
 .sett{flex:0 0 auto;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:700}
 .arrs:disabled{background:var(--line);color:var(--mute);font-weight:600}
 .goclr,.clrbox{display:none!important}
+#reset{display:none!important}
+#cfm{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:70;padding:20px}
+#cfm[hidden]{display:none}
+#cfm .box{background:var(--card,#fff);color:var(--ink);border-radius:16px;padding:18px;max-width:340px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+#cfm .msg{font-size:16px;font-weight:700;line-height:1.5;margin-bottom:6px}
+#cfm .sub{font-size:13px;color:var(--mute);margin-bottom:14px}
+#cfm .row{display:flex;gap:8px}
+#cfm button{flex:1;min-height:44px;border-radius:10px;font-size:16px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#cfm button[hidden]{display:none}
+#cfm .yes{background:#b91c1c;color:#fff;border-color:transparent}
 #prog{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#14532d;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 #prog[hidden]{display:none}
 #prog .pt{font-size:16px;font-weight:800;line-height:1.45}
@@ -304,7 +314,7 @@ ul.tips li{margin-bottom:6px}
   <div class="card">
     <div class="lhd"><h2>路線明細</h2>    <div class="ctrl">
       <input type="hidden" id="start" value="20:00">
-      <button id="reset">清除打勾</button>
+      <button id="reset" hidden>清除打勾</button>
     </div>
     </div>
     <ol class="stops" id="list"></ol>
@@ -337,6 +347,7 @@ ul.tips li{margin-bottom:6px}
   </div>
 </div>
 <div id="clk" hidden role="dialog" aria-label="設定實際到店時間"><div class="sheet"><div class="ttl"></div><div class="big"><span class="bh">00</span>:<span class="bm">00</span></div><div class="lab">時（24 小時制）</div><div class="grid gh"></div><div class="lab">分</div><div class="grid gm5"></div><div class="row"><button type="button" class="m1">－1 分</button><button type="button" class="p1">＋1 分</button><button type="button" class="now">現在</button></div><div class="row"><button type="button" class="clr">清除</button><button type="button" class="cancel">取消</button><button type="button" class="ok">確定</button></div></div></div>
+<div id="cfm" hidden role="dialog" aria-modal="true"><div class="box"><div class="msg"></div><div class="sub"></div><div class="row"><button type="button" class="no">不要</button><button type="button" class="yes">確認取消</button></div></div></div>
 <div id="viewer" hidden role="dialog" aria-label="消費明細照片"><img alt="消費明細"><div class="bar"><button class="close" type="button">關閉</button><button class="del" type="button">刪除這張</button></div></div>
 
 <script>
@@ -432,13 +443,20 @@ function buildList(){
         <div class="rov"></div>
         <div class="rs" aria-live="polite"></div>
       </div>`;
-    li.innerHTML=`<button class="num" aria-label="打勾">${s.n}</button>
+    li.innerHTML=`<button class="num" aria-label="打勾">${s.n==='集'?'起':s.n}</button>
       <div class="body">${s.se?`<div class="name">${s.name}</div>`:`<button class="hd" type="button" aria-expanded="false"><span class="name">${s.name}</span><span class="chev" aria-hidden="true"></span></button>`}<div class="addr">${s.pid?`<a class="addrl" href="${gm(s)}" target="_blank" rel="noopener">${s.addr}</a>`:s.addr}</div>
       <div class="meta">${s.hours||''}</div>${tags}${s.se?'':'<div class="atrow"><button class="arrs" type="button">到店</button><button class="sett" type="button">輸入到店時間</button></div><div class="pick"><div class="pbtns"><label class="servl">每人每杯 <select class="servs" aria-label="每人每杯份量"><option value="50">50cc</option><option value="100">100cc</option><option value="150">150cc</option><option value="200">200cc</option><option value="300">300cc</option></select></label><button class="pickb" type="button">喝啥調酒</button><button class="beerb" type="button">改喝啤酒</button><label class="up loot">拍攝戰利品<input class="lootin" type="file" accept="image/*" capture="environment"></label></div><div class="pickr" aria-live="polite"></div></div><div class="ph lootph"></div>'}${rc}</div>
       <div class="right"><div class="etal"></div><div class="eta"></div><div class="dist">${i?Math.round(legs[i]*DETOUR)+' m':''}</div>
       <button class="gm" type="button">看地圖 ↑</button></div>`;
     if(!s.se){
-      li.querySelector('.num').onclick=()=>{ if(document.body.classList.contains('ro')) return; done.has(s.n)?done.delete(s.n):done.add(s.n);save();saveRun();updateTimes();gateUploads();};
+      li.querySelector('.num').onclick=()=>{ if(document.body.classList.contains('ro')) return;
+        const r=RC[s.pid];
+        if(!isChecked(s)){
+          if(!(r&&r.at)){ askConfirm('「'+s.n+'. '+s.name+'」還沒有實際到店時間，不能打勾。','請先按「到店」，或用「輸入到店時間」補上時間。',null); return; }
+          delete r.unchk; persist(s.pid); done.add(s.n); save(); saveRun(); updateTimes(); gateUploads(); return; }
+        askConfirm('確認取消「'+s.n+'. '+s.name+'」的打勾嗎？','到店時間、照片和金額都會保留，之後可以再點數字重新打勾。', ()=>{
+          done.delete(s.n); if(r&&r.at){ r.unchk=true; persist(s.pid); } save(); saveRun(); updateTimes(); gateUploads(); });
+      };
       li.querySelector('.rcin').onchange=e=>{const f=e.target.files[0]; e.target.value=''; if(f) onFile(s.pid,f);};
       li.querySelector('.lootin').onchange=e=>{const f=e.target.files[0]; e.target.value=''; if(f) onLoot(s.pid,f);};
       const hd=li.querySelector('.hd'); const setHd=()=>hd.setAttribute('aria-expanded',String(!li.classList.contains('col'))); setHd();
@@ -517,7 +535,7 @@ function _updateTimes(){
     if(el){ el.textContent=hm(t); el.classList.toggle('act',!!act); el.title=act?'實際時間':'預估時間'; }
     const lab=document.querySelector('#st-'+i+' .etal'); if(lab) lab.textContent=act?'實際':'預估';
     if(s.pid&&!s.se) rovUpdate(s.pid);
-    if(!s.se){ const li=document.getElementById('st-'+i); if(li) li.classList.toggle('done',done.has(s.n)||!!(r&&r.at)); }
+    if(!s.se){ const li=document.getElementById('st-'+i); if(li) li.classList.toggle('done',isChecked(s)); }
     const atv=document.querySelector('#st-'+i+' .atv'); if(atv&&document.activeElement!==atv) atv.value=r&&r.at?hm(r.at):'';
     if(r&&r.at&&r.dep&&r.dep>=r.at) t=r.dep;
     else { t+=(s.stay!=null?s.stay:(s.se?0:STOP))*60000; if(live&&r&&r.at&&i===lastAct&&t<now) t=now; }
@@ -619,11 +637,21 @@ function leaveStop(i){
   updateTimes();
 }
 function stayTxt(r){ if(!r||!r.at||!r.dep||r.dep<r.at) return '–'; const m=Math.round((r.dep-r.at)/60000); return m>=60?Math.floor(m/60)+' 小時 '+(m%60)+' 分':m+' 分'; }
+function isChecked(s){ const r=s.pid&&RC[s.pid]; return done.has(s.n)||!!(r&&r.at&&!r.unchk); }
+function askConfirm(msg,sub,yes){
+  const c=document.getElementById('cfm'); c.querySelector('.msg').textContent=msg; const sb=c.querySelector('.sub'); sb.textContent=sub||''; sb.hidden=!sub;
+  const no=c.querySelector('.no'), ok=c.querySelector('.yes');
+  no.hidden=!yes; ok.textContent=yes?'確認取消':'知道了'; ok.style.background=yes?'':'#15803d';
+  no.onclick=()=>{ c.hidden=true; };
+  ok.onclick=()=>{ c.hidden=true; if(yes) yes(); };
+  c.onclick=e=>{ if(e.target===c) c.hidden=true; };
+  c.hidden=false;
+}
 function arriveNow(i){
   if(document.body.classList.contains('ro')||!RUN.start||RUN.end) return;
   const s=S[i]; if(!s) return;
   if(s.n==='終'){ endRun(); const e=document.getElementById('st-'+i); if(e) setTimeout(()=>jumpTo(e),60); return; }
-  const r=rec(s.pid); if(!r.at){ r.at=Date.now(); delete r.dep; persist(s.pid); }
+  const r=rec(s.pid); if(!r.at){ r.at=Date.now(); delete r.dep; delete r.unchk; persist(s.pid); }
   const li=document.getElementById('st-'+i);
   if(li){ const h=li.querySelector('.hd'); if(h&&li.classList.contains('col')) h.click(); setTimeout(()=>jumpTo(li),60); }
   updateTimes();
@@ -713,8 +741,8 @@ function drawClock(){
 function closeClock(){ if(CLK.el) CLK.el.hidden=true; }
 function onAt(k,val){
   const r=rec(k);
-  if(!val){ delete r.at; delete r.dep; }
-  else { let ts=dayAt(val,RUN.start||Date.now()); if(RUN.start&&ts<RUN.start-6*3600000) ts+=86400000; r.at=ts; if(r.dep&&r.dep<ts) delete r.dep; }
+  if(!val){ delete r.at; delete r.dep; delete r.unchk; }
+  else { let ts=dayAt(val,RUN.start||Date.now()); if(RUN.start&&ts<RUN.start-6*3600000) ts+=86400000; r.at=ts; delete r.unchk; if(r.dep&&r.dep<ts) delete r.dep; }
   persist(k); updateTimes();
 }
 setInterval(updateRun,1000);
@@ -751,7 +779,7 @@ function updateTotal(){
   document.getElementById('spendNote').textContent=n?`已記錄 ${n} 家`:'還沒有記錄';
 }
 function persist(k){
-  const r=rec(k); const now=Date.now(); LOCALTS[k]=now; const data={key:k,photos:[...r.photos],autoById:{...r.autoById},amount:r.amount,manual:!!r.manual,at:r.at||null,dep:r.dep||null,loot:[...(r.loot||[])],drive:{...(r.drive||{})},updatedAt:now};
+  const r=rec(k); const now=Date.now(); LOCALTS[k]=now; const data={key:k,photos:[...r.photos],autoById:{...r.autoById},amount:r.amount,manual:!!r.manual,at:r.at||null,dep:r.dep||null,unchk:!!r.unchk,loot:[...(r.loot||[])],drive:{...(r.drive||{})},updatedAt:now};
   scheduleSync();
   if(!db){ try{const all=JSON.parse(localStorage.getItem('yc_rc')||'{}'); all[k]=data; localStorage.setItem('yc_rc',JSON.stringify(all));}catch(e){} return Promise.resolve(); }
   queue[k]=(queue[k]||Promise.resolve()).then(()=>db.doc('receipts/'+k).set(data)).catch(e=>{status(k,'儲存失敗，請再試一次');});
@@ -826,7 +854,7 @@ function applyState(j){
   RC_CLEAR();
   if(st){
     RUN.start=st.start||null; RUN.end=st.end||null; RUN.people=st.people||null; RUN.group=st.group||null; done=new Set(st.done||[]); CUR={}; SERV={};
-    (st.stops||[]).forEach(x=>{ RC[x.pid]={photos:[...(x.photos||[])],loot:[...(x.loot||[])],autoById:{},amount:typeof x.amount==='number'?x.amount:null,manual:false,at:x.at||null,dep:x.dep||null,drive:{}}; if(x.mix!=null) CUR[x.pid]=x.mix; SERV[x.pid]=x.serv||100; });
+    (st.stops||[]).forEach(x=>{ RC[x.pid]={photos:[...(x.photos||[])],loot:[...(x.loot||[])],autoById:{},amount:typeof x.amount==='number'?x.amount:null,manual:false,at:x.at||null,dep:x.dep||null,unchk:!!x.unchk,drive:{}}; if(x.mix!=null) CUR[x.pid]=x.mix; SERV[x.pid]=x.serv||100; });
   } else { RUN.start=null; RUN.end=null; RUN.people=null; RUN.group=null; done=new Set(); CUR={}; SERV={}; }
   paintGroup();
   document.getElementById('people').value=RUN.people||'';
@@ -875,7 +903,7 @@ function scheduleSync(){
 function snapshot(){
   return {v:1,savedAt:Date.now(),folder:RUN.folderName,group:RUN.groupDrive||null,start:RUN.start,end:RUN.end||null,people:RUN.people||null,done:[...done],
     stops:S.filter(x=>!x.se).map(x=>{const r=RC[x.pid]||{}; const d=r.drive||{};
-      return {n:x.n,pid:x.pid,at:r.at||null,dep:r.dep||null,amount:typeof r.amount==='number'?r.amount:null,
+      return {n:x.n,pid:x.pid,at:r.at||null,dep:r.dep||null,unchk:!!r.unchk,amount:typeof r.amount==='number'?r.amount:null,
         photos:(r.photos||[]).map(id=>d[id]).filter(Boolean),loot:(r.loot||[]).map(id=>d[id]).filter(Boolean),
         mix:CUR[x.pid]!=null?CUR[x.pid]:null,serv:SERV[x.pid]||100};})};
 }
