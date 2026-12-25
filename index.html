@@ -1357,6 +1357,7 @@ function fitPick(li){
   const cs=getComputedStyle(li), lr=li.getBoundingClientRect(), br=body.getBoundingClientRect();
   const L=br.left-(lr.left+parseFloat(cs.paddingLeft||0)), R=(lr.right-parseFloat(cs.paddingRight||0))-br.right;
   els.forEach(e=>{ if(L>1) e.style.marginLeft=(-L)+'px'; if(R>1) e.style.marginRight=(-R)+'px'; });
+  { const pr=li.querySelector('.pickr'), sv=li.querySelector('.servs'); if(pr&&sv){ pr.style.marginTop=''; if(pr.offsetParent&&sv.offsetParent&&pr.childNodes.length){ const d=sv.getBoundingClientRect().top-pr.getBoundingClientRect().top; if(d>0) pr.style.marginTop=d+'px'; } } }
   setHH(li);
 }
 function setHH(li){
