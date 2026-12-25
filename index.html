@@ -29,6 +29,12 @@ h1{font-size:22px;margin:4px 0 2px}
 .gpb{display:inline-block;margin:4px 0 2px;padding:8px 14px;border-radius:10px;background:#facc15;color:#111;font-weight:800;font-size:15px;cursor:pointer}
 body.ro .gpb{display:none}
 .gpst{font-size:12px;color:var(--mute);min-height:0}
+.hdr-r{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.cdbox{min-width:132px;padding:8px 12px;border-radius:12px;background:#14532d;color:#fff;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.cdbox .cdl{font-size:13px;font-weight:700;opacity:.9}
+.cdbox .cdv{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1.2}
+.cdbox.go{background:#c2410c}
+.cdbox.go .cdv{font-size:20px}
 #gpImg{flex:0 0 auto;width:132px;height:96px;object-fit:cover;border-radius:12px;border:3px solid #facc15;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer}
 #gpImg[hidden]{display:none}
 .sub{color:var(--mute);font-size:14px;margin:0 0 14px}
@@ -336,7 +342,7 @@ ul.tips li{margin-bottom:6px}
 </head>
 <body class="ro">
 <div class="wrap">
-  <div class="hdr"><div class="hdl"><h1>【聖誕酒精路跑】</h1><label class="gpb">📸 出發前合照<input id="gpIn" type="file" accept="image/*" capture="environment" hidden></label><div class="gpst" id="gpSt"></div></div><img id="gpImg" alt="出發前合照" hidden></div>
+  <div class="hdr"><div class="hdl"><h1>【聖誕酒精路跑】</h1><label class="gpb">📸 出發前合照<input id="gpIn" type="file" accept="image/*" capture="environment" hidden></label><div class="gpst" id="gpSt"></div></div><div class="hdr-r"><div class="cdbox" id="cdBox"><div class="cdl">路跑倒數</div><div class="cdv" id="cdV">--:--:--</div></div><img id="gpImg" alt="出發前合照" hidden></div></div>
   <div class="tabs" role="tablist"><button type="button" class="tabb on" data-tab="info" role="tab" aria-selected="true">🏃 路跑資訊</button><button type="button" class="tabb" data-tab="live" role="tab" aria-selected="false">📺 直播</button></div>
   <div id="liveBox">
     <div class="livewrap" id="liveWrap" hidden><iframe id="liveFrame" title="Twitch 直播" allowfullscreen allow="autoplay; fullscreen"></iframe></div>
@@ -643,8 +649,18 @@ function gateUploads(){
       else { lb.classList.remove('left'); lb.textContent=(r&&r.at)?'離店':'離店（到店後才能按）'; lb.disabled=!(run&&r&&r.at); } }
   });
 }
+function updateCountdown(){
+  const b=document.getElementById('cdBox'), v=document.getElementById('cdV'); if(!b) return;
+  const target=dayAt(PLAN), now=Date.now();
+  if(RUN.start){ b.classList.add('go'); b.querySelector('.cdl').textContent=RUN.end?'路跑結束':'路跑進行中'; v.textContent=RUN.end?'辛苦了 🍻':'出發了 🏃'; return; }
+  const d=Math.floor((target-now)/1000);
+  if(d<=0){ b.classList.add('go'); b.querySelector('.cdl').textContent='路跑倒數'; v.textContent='時間到！🏁'; return; }
+  b.classList.remove('go'); b.querySelector('.cdl').textContent='路跑倒數';
+  const h=Math.floor(d/3600), m=Math.floor(d%3600/60), sec=d%60;
+  v.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
 function updateRun(){
-  gateUploads(); try{updateProg();}catch(e){}
+  gateUploads(); try{updateCountdown();}catch(e){} try{updateProg();}catch(e){}
   document.querySelectorAll('.endb').forEach(b=>{ b.disabled=!RUN.start||!!RUN.end; b.textContent=RUN.end?'已於 '+hm(RUN.end)+' 結束':'路跑結束'; });
   document.querySelectorAll('.resb').forEach(b=>{ b.hidden=!RUN.end; });
   const go=[...document.querySelectorAll('.go')], clr=[...document.querySelectorAll('.goclr')];
