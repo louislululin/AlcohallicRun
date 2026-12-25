@@ -176,10 +176,15 @@ body.ro .pbtns:not(:has(*:not([hidden]):not(.pickb):not(.beerb):not(.servl):not(
 .stop.col .meta,.stop.col .tag:not(.wct),.stop.col .atrow,.stop.col .pick,.stop.col .lootph,.stop.col .rc,.stop.col .dist,.stop.col .gm{display:none!important}
 .lootph{margin-top:6px}
 .up.loot{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:13px}
-.pick{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+.pick{display:flex;flex-direction:row;gap:10px;align-items:flex-start;margin-top:8px}
 .pickb{flex:none;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--accent);background:var(--card);color:var(--accent);font-size:14px;font-weight:700}
-.pickr{flex:1;min-width:0}
-.pbtns{display:flex;flex-direction:column;gap:6px;flex:none}
+.pickr{flex:1 1 auto;min-width:0;box-sizing:border-box;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pbtns{display:flex;flex-direction:column;gap:6px;flex:0 0 88px;width:88px;align-self:flex-start}
+.pbtns>*{box-sizing:border-box;width:100%;min-width:0}
+.pbtns .servl{font-size:12px}
+.pbtns .servs{width:100%;font-size:14px;padding:5px 2px}
+.pbtns .pickb,.pbtns .beerb,.pbtns .up.loot{font-size:13px;padding:0 4px;min-height:40px;text-align:center;white-space:nowrap;justify-content:center}
+.pick{gap:8px!important}
 .beerb{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;font-weight:600}
 .pickr:empty{display:none}
 .pk-n{font-weight:700;font-size:15px;color:var(--accent)}
@@ -266,6 +271,26 @@ body:not(.ro):not(.nost) .stop.noarr .arrhint{display:block}
 #gate .gyes{background:#fff;color:#111;border:2px solid #111}
 #gate .gnote{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.5}
 body.gated{overflow:hidden}
+/* 店家標題淺紅框 */
+.turn:has(+ .stop:not(.se)){background:rgba(239,68,68,.09);border:1.5px solid var(--ink,#111);border-bottom:none;border-radius:14px 14px 0 0;margin-top:14px;padding:8px 10px 2px;box-shadow:inset 1px 0 0 rgba(239,68,68,.35),inset -1px 0 0 rgba(239,68,68,.35),inset 0 1px 0 rgba(239,68,68,.35)}
+.stop:not(.se){position:relative;border:1.5px solid var(--ink,#111);border-top:none;border-radius:0 0 14px 14px;padding:10px 8px 12px}
+.stop:not(.se)::before{content:'';position:absolute;left:0;right:0;top:0;height:var(--hh,100%);background:rgba(239,68,68,.09);border:1px solid rgba(239,68,68,.35);border-top:none;border-radius:0 0 12px 12px;z-index:0;pointer-events:none}
+.stop:not(.se)>*{position:relative;z-index:1}
+.neatf{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.neatf label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.neatf input{font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);color:var(--ink);min-width:0}
+.neatf .neatn{flex:1}
+.neatp{display:flex;align-items:center;gap:4px;color:var(--ink)}
+.neatf .neata{width:4.5em;text-align:right}
+.neato{font-weight:700;color:var(--ink)!important;font-size:15px}
+.pbtns .pickb,.pbtns .beerb{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.pbtns .pickb{color:var(--accent);border-color:var(--accent)}
+.pbtns .pickb.sel,.pbtns .beerb.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+#liveBox[hidden],#liveBtn[hidden]{display:none}
+.livewrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;border:2px solid #9146ff}
+.livewrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.livelink{display:inline-block;margin:6px 0 4px;font-size:14px;color:#9146ff;font-weight:700}
+.livebtn{display:block;margin:10px 0 6px;padding:12px;border-radius:12px;background:#9146ff;color:#fff;text-align:center;font-weight:800;text-decoration:none;font-size:16px}
 #prog{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#14532d;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 #prog[hidden]{display:none}
 #prog .pico{display:inline-block;position:relative;width:46px;height:30px;vertical-align:-7px;margin-right:6px}
@@ -338,6 +363,12 @@ ul.tips li{margin-bottom:6px}
       <div class="note" id="runNote"></div>
       <div class="note" id="driveNote"></div>
     </div>
+    <div id="liveBox" hidden>
+      <h2 class="mh">📺 現場直播<span class="mhs">沒開播時會顯示離線；點畫面開聲音</span></h2>
+      <div class="livewrap"><iframe id="liveFrame" title="Twitch 直播" allowfullscreen allow="autoplay; fullscreen" loading="lazy"></iframe></div>
+      <a class="livelink" href="https://www.twitch.tv/louislululin" target="_blank" rel="noopener">到 Twitch 看（可開全螢幕、聊天）→</a>
+    </div>
+    <a class="livebtn" id="liveBtn" href="https://www.twitch.tv/louislululin" target="_blank" rel="noopener" hidden>📺 看現場直播（Twitch）→</a>
     <h2 class="mh">路線圖<span class="mhs">點擊地圖可看詳細內容</span></h2>
     <svg id="map" viewBox="0 0 400 520" role="img" aria-label="路線示意圖"></svg>
     <div id="info" class="info" hidden aria-live="polite"></div>
@@ -454,6 +485,7 @@ const total=legs.reduce((a,b)=>a+b,0);
 document.getElementById('sDist').textContent=(total*DETOUR/1000).toFixed(1)+' km';
 
 let SERV={}; try{SERV=JSON.parse(localStorage.getItem('yc_serv2')||'{}');}catch(e){}
+let NEAT={}; try{NEAT=JSON.parse(localStorage.getItem('yc_neat')||'{}');}catch(e){}
 let OPEN=[]; try{OPEN=JSON.parse(localStorage.getItem('yc_open')||'[]');}catch(e){}
 let done=new Set();
 try{done=new Set(JSON.parse(localStorage.getItem('yc12_done')||'[]'))}catch(e){}
@@ -485,7 +517,7 @@ function buildList(){
       </div>`;
     li.innerHTML=`<button class="num" aria-label="打勾">${s.n==='集'?'起':s.n}</button>
       <div class="body">${s.se?`<div class="name">${s.name}</div>`:`<button class="hd" type="button" aria-expanded="false"><span class="name">${s.name}</span><span class="chev" aria-hidden="true"></span></button>`}<div class="addr">${s.pid?`<a class="addrl" href="${gm(s)}" target="_blank" rel="noopener">${s.addr}</a>`:s.addr}</div>
-      <div class="meta">${s.hours||''}</div>${tags}${s.se?'':'<div class="atrow"><button class="arrs" type="button">到店</button><button class="sett" type="button">輸入到店時間</button></div><div class="pick"><div class="pbtns"><label class="servl">每人每杯 <select class="servs" aria-label="每人每杯份量"><option value="50">50cc</option><option value="100">100cc</option><option value="150">150cc</option><option value="200">200cc</option><option value="300">300cc</option></select></label><button class="pickb" type="button">喝啥調酒</button><button class="beerb" type="button">改喝啤酒</button><label class="up loot">拍攝戰利品<input class="lootin" type="file" accept="image/*" capture="environment"></label></div><div class="pickr" aria-live="polite"></div></div><div class="ph lootph"></div>'}${rc}</div>
+      <div class="meta">${s.hours||''}</div>${tags}${s.se?'':'<div class="atrow"><button class="arrs" type="button">到店</button><button class="sett" type="button">輸入到店時間</button></div><div class="pick"><div class="pbtns"><label class="servl">每人酒精量 <select class="servs" aria-label="每人純酒精量"><option value="5">5cc</option><option value="10">10cc</option><option value="15">15cc</option><option value="20">20cc</option><option value="30">30cc</option></select></label><button class="pickb" type="button">喝啥調酒</button><button class="beerb" type="button">改喝啤酒</button><button class="beerb neatb" type="button">純飲</button><label class="up loot">拍攝戰利品<input class="lootin" type="file" accept="image/*" capture="environment"></label></div><div class="pickr" aria-live="polite"></div></div><div class="ph lootph"></div>'}${rc}</div>
       <div class="right"><div class="etal"></div><div class="eta"></div><div class="dist">${i?Math.round(legs[i]*DETOUR)+' m':''}</div>
       <button class="gm" type="button">看地圖 ↑</button></div>`;
     if(!s.se){
@@ -495,17 +527,18 @@ function buildList(){
       const hd=li.querySelector('.hd'); const setHd=()=>hd.setAttribute('aria-expanded',String(!li.classList.contains('col'))); setHd();
       hd.onclick=()=>{
         const opening=li.classList.contains('col');
-        document.querySelectorAll('.stop:not(.se)').forEach(o=>{ if(o!==li){ o.classList.add('col'); const h=o.querySelector('.hd'); if(h) h.setAttribute('aria-expanded','false'); } });
-        li.classList.toggle('col',!opening); setHd();
+        document.querySelectorAll('.stop:not(.se)').forEach(o=>{ if(o!==li){ o.classList.add('col'); fitPick(o); const h=o.querySelector('.hd'); if(h) h.setAttribute('aria-expanded','false'); } });
+        li.classList.toggle('col',!opening); setHd(); setTimeout(()=>fitPick(li),0);
         OPEN=opening?[s.pid]:[]; try{localStorage.setItem('yc_open',JSON.stringify(OPEN));}catch(e){}
       };
       li.querySelector('.leaveb').onclick=()=>leaveStop(i);
       li.querySelector('.arrs').onclick=()=>arriveNow(i);
       const amt=li.querySelector('.amtv'); amt.onchange=()=>onAmount(s.pid,amt.value);
       li.querySelector('.sett').onclick=()=>openClock(s.pid,null);
-      const sv=li.querySelector('.servs'); sv.value=String(SERV[s.pid]||100); sv.onchange=()=>{ SERV[s.pid]=Number(sv.value)||100; saveMix(); if(CUR[s.pid]!=null) showMix(li,CUR[s.pid]); };
+      const sv=li.querySelector('.servs'); sv.value=String(serving(s.pid)); sv.onchange=()=>{ SERV[s.pid]=Number(sv.value)||5; saveMix(); if(CUR[s.pid]!=null) showMix(li,CUR[s.pid]); };
       li.querySelector('.pickb').onclick=e=>pickMix(s.pid,li);
-      li.querySelector('.beerb').onclick=()=>{ CUR[s.pid]='beer'; saveMix(); showMix(li,'beer'); };
+      li.querySelector('.beerb:not(.neatb)').onclick=()=>{ CUR[s.pid]='beer'; saveMix(); showMix(li,'beer'); };
+      li.querySelector('.neatb').onclick=()=>{ CUR[s.pid]='neat'; saveMix(); showMix(li,'neat'); };
     }
     li.querySelector('.gm').onclick=()=>{ showInfo('st',i); jumpTo(document.getElementById('map')); };
     ol.appendChild(li);
@@ -591,9 +624,10 @@ function gateUploads(){
   document.querySelectorAll('.rcin,.lootin,.amtv').forEach(i=>{ i.disabled=off; });
   document.querySelectorAll('.gatehint').forEach(h=>{ h.textContent=RUN.end?'路跑已結束，按「恢復跑步」後才能拍照和填金額':'按下「開始跑步」後才能拍照和填金額'; });
   document.querySelectorAll('.stop:not(.se)').forEach(li=>{
-    const d=li.classList.contains('arrived');
+    const d=li.classList.contains('done');
     const sv=li.querySelector('.servs'); if(sv) sv.disabled=d;
     li.querySelectorAll('.pickb,.beerb').forEach(b=>{ b.hidden=d; });
+    { const k2=keyOf(li); if(k2&&CUR[k2]==='neat'){ li.querySelectorAll('.neatn,.neata').forEach(x=>{ x.disabled=d||document.body.classList.contains('ro'); }); } }
     li.classList.toggle('lock',d);
     { const k0=keyOf(li); const r0=k0&&RC[k0]; const na=!off&&!(r0&&r0.at); li.classList.toggle('noarr',na);
       li.querySelectorAll('.rcin,.lootin').forEach(x=>{ x.disabled=off||na; }); }
@@ -670,7 +704,7 @@ function leaveStop(i){
     const amtOk=typeof r.amount==='number'&&isFinite(r.amount)&&r.amount>0; if(!amtOk) miss.push('消費金額');
     if(miss.length){ askConfirm('還不能離店：「'+s.n+'. '+s.name+'」還缺'+miss.join('、')+'。','請先補上「'+miss.join('」「')+'」，再按離店。',null); return; }
     r.dep=Date.now(); persist(s.pid); }
-  const li=document.getElementById('st-'+i); if(li){ li.classList.add('col'); const h=li.querySelector('.hd'); if(h) h.setAttribute('aria-expanded','false'); }
+  const li=document.getElementById('st-'+i); if(li){ li.classList.add('col'); fitPick(li); const h=li.querySelector('.hd'); if(h) h.setAttribute('aria-expanded','false'); }
   const ni=S.findIndex((x,k)=>k>i&&!x.se&&!(x.pid&&RC[x.pid]&&RC[x.pid].at)&&!done.has(x.n));
   const nl=ni>=0?document.getElementById('st-'+ni):null;
   if(nl){ const h=nl.querySelector('.hd'); if(h&&nl.classList.contains('col')) h.click(); setTimeout(()=>jumpTo(nl),60); }
@@ -752,7 +786,12 @@ function saveRun(){
   if(!db){try{localStorage.setItem('yc_run',JSON.stringify(RUN));}catch(e){} return;}
   queue._run=(queue._run||Promise.resolve()).then(()=>db.doc('run/state').set({start:RUN.start,end:RUN.end||null,people:RUN.people||null,done:[...done],folder:RUN.folder||null,folderName:RUN.folderName||null,group:RUN.group||null,groupDrive:RUN.groupDrive||null,updatedAt:Date.now()})).catch(()=>{document.getElementById('runNote').textContent='開始時間儲存失敗，請再按一次。';});
 }
-function startRun(){ if(RUN.start) return; RUN.start=Date.now(); RUN.folder=null; RUN.folderName=null; document.getElementById('start').value=hm(RUN.start); saveRun(); updateTimes(); ensureFolder().then(()=>{ saveRun(); groupToDrive(); }).catch(()=>{}); }
+function startRun(){ if(RUN.start) return; RUN.start=Date.now(); RUN.folder=null; RUN.folderName=null; document.getElementById('start').value=hm(RUN.start); saveRun(); updateTimes(); openFirstStop(); ensureFolder().then(()=>{ saveRun(); groupToDrive(); }).catch(()=>{}); }
+function openFirstStop(){
+  const i=S.findIndex(x=>!x.se); const li=i>=0?document.getElementById('st-'+i):null; if(!li) return;
+  const h=li.querySelector('.hd'); if(h&&li.classList.contains('col')) h.click();
+  setTimeout(()=>jumpTo(li),80);
+}
 function anyAt(){return S.some(s=>s.pid&&RC[s.pid]&&RC[s.pid].at);}
 function endRun(){ if(!RUN.start||RUN.end) return; RUN.end=Date.now(); saveRun(); updateTimes(); }
 function resumeRun(){ if(!RUN.end) return; RUN.end=null; saveRun(); updateTimes(); }
@@ -930,12 +969,12 @@ function applyState(j){
   const st=j&&j.state;
   RC_CLEAR();
   if(st){
-    RUN.start=st.start||null; RUN.end=st.end||null; RUN.people=st.people||null; RUN.group=st.group||null; done=new Set(st.done||[]); CUR={}; SERV={};
-    (st.stops||[]).forEach(x=>{ RC[x.pid]={photos:[...(x.photos||[])],loot:[...(x.loot||[])],autoById:{},amount:typeof x.amount==='number'?x.amount:null,manual:false,at:x.at||null,dep:x.dep||null,unchk:!!x.unchk,drive:{}}; if(x.mix!=null) CUR[x.pid]=x.mix; SERV[x.pid]=x.serv||100; });
+    RUN.start=st.start||null; RUN.end=st.end||null; RUN.people=st.people||null; RUN.group=st.group||null; done=new Set(st.done||[]); CUR={}; SERV={}; NEAT={};
+    (st.stops||[]).forEach(x=>{ RC[x.pid]={photos:[...(x.photos||[])],loot:[...(x.loot||[])],autoById:{},amount:typeof x.amount==='number'?x.amount:null,manual:false,at:x.at||null,dep:x.dep||null,unchk:!!x.unchk,drive:{}}; if(x.mix!=null) CUR[x.pid]=x.mix; if(x.neat) NEAT[x.pid]=x.neat; SERV[x.pid]=x.serv||5; });
   } else { RUN.start=null; RUN.end=null; RUN.people=null; RUN.group=null; done=new Set(); CUR={}; SERV={}; }
   paintGroup();
   document.getElementById('people').value=RUN.people||'';
-  document.querySelectorAll('.stop').forEach(li=>{ const k=keyOf(li); if(!k) return; const sv=li.querySelector('.servs'); if(sv) sv.value=String(SERV[k]||100); if(CUR[k]==null){ const pr=li.querySelector('.pickr'); if(pr) pr.textContent=''; } });
+  document.querySelectorAll('.stop').forEach(li=>{ const k=keyOf(li); if(!k) return; const sv=li.querySelector('.servs'); if(sv) sv.value=String(serving(k)); if(CUR[k]==null){ const pr=li.querySelector('.pickr'); if(pr) pr.textContent=''; } });
   S.forEach(x=>x.pid&&!x.se&&paint(x.pid)); restoreMix(); updateTotal(); updateTimes();
 }
 function RC_CLEAR(){ Object.keys(RC).forEach(k=>delete RC[k]); }
@@ -982,7 +1021,7 @@ function snapshot(){
     stops:S.filter(x=>!x.se).map(x=>{const r=RC[x.pid]||{}; const d=r.drive||{};
       return {n:x.n,pid:x.pid,at:r.at||null,dep:r.dep||null,unchk:!!r.unchk,amount:typeof r.amount==='number'?r.amount:null,
         photos:(r.photos||[]).map(id=>d[id]).filter(Boolean),loot:(r.loot||[]).map(id=>d[id]).filter(Boolean),
-        mix:CUR[x.pid]!=null?CUR[x.pid]:null,serv:SERV[x.pid]||100};})};
+        mix:CUR[x.pid]!=null?CUR[x.pid]:null,serv:serving(x.pid),neat:NEAT[x.pid]||null};})};
 }
 async function syncState(){
   if(syncing){ syncAgain=true; return; }
@@ -1059,7 +1098,7 @@ async function initCloud(){
       snap.docs.forEach(d=>{const v=d.data(); const k=v.key||d.id; if(LOCALTS[k]&&(v.updatedAt||0)<LOCALTS[k]) return; RC[k]={...v,photos:[...(v.photos||[])],autoById:{...(v.autoById||{})},loot:[...(v.loot||[])],drive:{...(v.drive||{})}}; paint(k);}); updateTimes();
     },err=>{clearTimeout(timer); note.textContent='讀取雲端資料失敗，請重新整理。';});
     db.collection('run').onSnapshot(snap=>{snap.docs.forEach(d=>{const v=d.data();
-      if(d.id==='mix'){ USED=[...(v.used||[])]; CUR={...(v.cur||{})}; SERV={...(v.serv||{})}; document.querySelectorAll('.stop').forEach(li=>{ const k=keyOf(li); const sv=li.querySelector('.servs'); if(k&&sv) sv.value=String(SERV[k]||100); if(k&&CUR[k]==null){ const pr=li.querySelector('.pickr'); if(pr) pr.textContent=''; const pb=li.querySelector('.pickb'); if(pb) pb.textContent='喝啥調酒'; } }); restoreMix(); return; }
+      if(d.id==='mix'){ USED=[...(v.used||[])]; CUR={...(v.cur||{})}; SERV={...(v.serv||{})}; NEAT=JSON.parse(JSON.stringify(v.neat||{})); document.querySelectorAll('.stop').forEach(li=>{ const k=keyOf(li); const sv=li.querySelector('.servs'); if(k&&sv) sv.value=String(serving(k)); if(k&&CUR[k]==null){ const pr=li.querySelector('.pickr'); if(pr) pr.textContent=''; const pb=li.querySelector('.pickb'); markSel(li,null); if(pb) pb.textContent='喝啥調酒'; } }); restoreMix(); return; }
       if(d.id==='state'||v.start!==undefined){ if(Array.isArray(v.done)){ done=new Set(v.done); } const sameRun=(v.start||null)===RUN.start; RUN.start=v.start||null; RUN.end=v.end||null; RUN.people=v.people||null; RUN.group=v.group||null; RUN.groupDrive=v.groupDrive||null; paintGroup(); if(v.folder||!sameRun){ RUN.folder=v.folder||null; RUN.folderName=v.folderName||null; } const pe=document.getElementById('people'); if(document.activeElement!==pe) pe.value=RUN.people||''; if(RUN.start) document.getElementById('start').value=hm(RUN.start);}}); updateTimes();},()=>{});
   }catch(e){ clearTimeout(timer); note.textContent='讀取雲端資料失敗，請重新整理。'; }
 }
@@ -1185,14 +1224,14 @@ document.getElementById('wipeOk').onclick=async()=>{
   if(RUN.group) ids.push(RUN.group);
   RUN.start=null; RUN.end=null; RUN.people=null; RUN.folder=null; RUN.folderName=null; RUN.group=null; RUN.groupDrive=null; paintGroup(); document.getElementById('people').value=''; saveRun();
   done.clear(); save(); saveRun(); document.querySelectorAll('.stop.done').forEach(x=>x.classList.remove('done'));
-  USED=[]; CUR={}; SERV={}; OPEN=[]; saveMix();
+  USED=[]; CUR={}; SERV={}; NEAT={}; OPEN=[]; saveMix();
   document.querySelectorAll('.pickr').forEach(e=>e.textContent='');
   document.querySelectorAll('.pickb').forEach(e=>e.textContent='喝啥調酒');
-  document.querySelectorAll('.servs').forEach(e=>e.value='100');
-  document.querySelectorAll('.stop:not(.se)').forEach(o=>{ o.classList.add('col'); const h=o.querySelector('.hd'); if(h) h.setAttribute('aria-expanded','false'); });
+  document.querySelectorAll('.servs').forEach(e=>e.value='5');
+  document.querySelectorAll('.stop:not(.se)').forEach(o=>{ o.classList.add('col'); fitPick(o); const h=o.querySelector('.hd'); if(h) h.setAttribute('aria-expanded','false'); });
   document.querySelectorAll('.clrbox').forEach(e=>e.hidden=true);
   document.getElementById('info').hidden=true; document.getElementById('start').value=PLAN;
-  try{ ['yc_rc','yc_run','yc_mix','yc_serv2','yc_open','yc12_done'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  try{ ['yc_rc','yc_run','yc_mix','yc_serv2','yc_neat','yc_open','yc12_done'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
   if(assets) for(const id of ids){ try{ await assets.delete(id); }catch(e){} }
   updateTotal(); updateTimes(); renderMap();
   b.disabled=false; b.textContent='確認清空'; wipeIn.value=''; wipeBox.hidden=true;
@@ -1218,7 +1257,7 @@ function buildReport(){
   cell(document.getElementById('sPer').textContent,'人均消費');
   const mb=add(R,'div','mapbox'); mb.appendChild(document.getElementById('map').cloneNode(true));
   add(R,'h2',null,'各站紀錄');
-  const mixName=k=>{const c=CUR[k]; if(c==='beer') return '啤酒'; return (c!=null&&MIX[c]&&MIX[c].n)?MIX[c].n:'–';};
+  const mixName=k=>{const c=CUR[k]; if(c==='beer') return '啤酒'; if(c==='neat') return '純飲'+((NEAT[k]&&NEAT[k].name)?' '+NEAT[k].name:''); return (c!=null&&MIX[c]&&MIX[c].n)?MIX[c].n:'–';};
   const tb=add(R,'table'); const hr=add(add(tb,'thead'),'tr'); ['#','店家','到店','離店','停留','調酒','金額'].forEach(h=>add(hr,'th',null,h));
   const body=add(tb,'tbody');
   S.forEach(x=>{ if(x.se) return; const r=RC[x.pid]||{}; const tr=add(body,'tr');
@@ -1231,10 +1270,11 @@ function buildReport(){
       const r=RC[x.pid]||{}; const sec=add(R,'div','sec');
       add(sec,'div','sh',x.n+'. '+x.name+(r.at?'　到店 '+hm(r.at):'')+((r.dep&&r.at&&r.dep>=r.at)?'　離店 '+hm(r.dep)+'（停留 '+stayTxt(r)+'）':'')+(typeof r.amount==='number'?'　NT$ '+r.amount.toLocaleString('zh-TW'):''));
       const c=CUR[x.pid], ppl=RUN.people>0?RUN.people:1, sv=serving(x.pid);
-      if(c==='beer'){ const tot=ppl*sv; add(sec,'div','sm','啤酒（'+ppl+' 人・每人 '+sv+'cc，共約 '+tot+'cc）：330ml × '+Math.ceil(tot/330)+' 罐，或 500ml × '+Math.ceil(tot/500)+' 罐'); }
+      if(c==='neat'){ const n=NEAT[x.pid]||{}, r=neatMl(x.pid); add(sec,'div','sm','純飲：'+(n.name||'（未填酒名）')+(r?'　'+r.ab+'%，共約 '+r.tot+' ml':'')); }
+      else if(c==='beer'){ const tot=beerAmounts(x.pid).tot; add(sec,'div','sm','啤酒（'+ppl+' 人・每人酒精 '+sv+'cc，共約 '+tot+'cc）：330ml × '+Math.ceil(tot/330)+' 罐，或 500ml × '+Math.ceil(tot/500)+' 罐'); }
       else if(c!=null&&MIX[c]&&MIX[c].p){ const m=MIX[c], A=mixAmounts(m,x.pid);
-        add(sec,'div','sm','調酒：'+m.n+'（'+m.r+'）　'+A.ppl+' 人・每人 '+sv+'cc，共約 '+A.tot+'cc');
-        add(sec,'div','sd',A.list.map(([n,v])=>n+' '+v+'cc').join('、')+(m.x?'；另外 '+m.x:'')); }
+        add(sec,'div','sm','調酒：'+m.n+'（'+m.r+'）　'+A.ppl+' 人・每人酒精 '+sv+'cc，調好約 '+A.tot+'cc');
+        add(sec,'div','sd',A.list.map(([n,v,pk])=>n+' '+v+'cc'+(pk?'（'+pk+'）':'')).join('、')+(m.x?'；另外 '+m.x:'')); }
       if(r.photos&&r.photos.length){ add(sec,'div','sl','消費明細'); R.appendChild(sec); pics(r.photos); }
       else R.appendChild(sec);
       if(r.loot&&r.loot.length){ add(R,'div','sl','戰利品'); pics(r.loot); }
@@ -1286,36 +1326,86 @@ const MIX=[
 ];
 let USED=[], CUR={};
 try{ const v=JSON.parse(localStorage.getItem('yc_mix')||'{}'); USED=v.used||[]; CUR=v.cur||{}; }catch(e){}
-function saveMix(){ scheduleSync(); try{ localStorage.setItem('yc_mix',JSON.stringify({used:USED,cur:CUR})); localStorage.setItem('yc_serv2',JSON.stringify(SERV)); }catch(e){}
-  if(db&&!document.body.classList.contains('ro')){ queue._mix=(queue._mix||Promise.resolve()).then(()=>db.doc('run/mix').set({used:[...USED],cur:{...CUR},serv:{...SERV},updatedAt:Date.now()})).catch(()=>{}); } }
-function serving(k){ return (k&&SERV[k])||100; }
+function saveMix(){ scheduleSync(); try{ localStorage.setItem('yc_mix',JSON.stringify({used:USED,cur:CUR})); localStorage.setItem('yc_serv2',JSON.stringify(SERV)); localStorage.setItem('yc_neat',JSON.stringify(NEAT)); }catch(e){}
+  if(db&&!document.body.classList.contains('ro')){ queue._mix=(queue._mix||Promise.resolve()).then(()=>db.doc('run/mix').set({used:[...USED],cur:{...CUR},serv:{...SERV},neat:JSON.parse(JSON.stringify(NEAT)),updatedAt:Date.now()})).catch(()=>{}); } }
+function serving(k){ const v=k&&SERV[k]; return [5,10,15,20,30].includes(v)?v:5; }
+const ABV={'威士忌':.40,'伏特加':.40,'琴酒':.40,'野格':.35,'梅酒':.12,'葡萄沙瓦':.03,'強冽雙重檸檬':.09};
+const PACK={'威士忌':[200,50,'瓶'],'伏特加':[200,50,'瓶'],'琴酒':[200,50,'瓶'],'野格':[200,20,'瓶'],'梅酒':[300,0,'瓶'],'葡萄沙瓦':[335,0,'罐'],'強冽雙重檸檬':[350,0,'罐'],
+  '可樂':[600,0,'瓶'],'氣泡水':[500,0,'瓶'],'薑汁汽水':[330,0,'罐'],'蘋果西打':[600,0,'瓶'],'冬瓜茶':[535,0,'瓶'],'冰拿鐵':[290,0,'瓶'],'無糖冷萃綠茶':[600,0,'瓶'],'無糖綠茶':[600,0,'瓶'],
+  '柳橙汁':[400,0,'瓶'],'蔓越莓汁':[450,0,'瓶'],'葡萄柚汁':[400,0,'瓶'],'養樂多':[100,0,'瓶'],'芭樂汁':[450,0,'瓶'],'紅牛':[250,0,'罐'],'金蘋果蘋果牛奶':[290,0,'瓶']};
+function packText(name,v){ const P=PACK[name]; if(!P||v<=0) return '';
+  const [big,small,u]=P; if(!small) return big+'ml × '+Math.ceil(v/big)+' '+u;
+  let b=Math.floor(v/big), sm=Math.ceil((v-b*big)/small); if(sm*small>=big){ b++; sm=0; }
+  return [b?big+'ml × '+b+' '+u:'', sm?small+'ml × '+sm+' '+u:''].filter(Boolean).join(' ＋ '); }
 function keyOf(li){ const r=li.querySelector('.rc'); return r?r.dataset.k:null; }
 function mixAmounts(m,k){
-  const ppl=RUN.people>0?RUN.people:1, tot=ppl*serving(k), parts=m.p.reduce((a,x)=>a+x[1],0);
-  return {ppl,tot,list:m.p.map(([name,pt])=>[name,Math.ceil(tot*pt/parts/10)*10])};
+  const ppl=RUN.people>0?RUN.people:1, alc=ppl*serving(k), parts=m.p.reduce((a,x)=>a+x[1],0);
+  const frac=m.p.reduce((a,[n,pt])=>a+pt*(ABV[n]||0),0)/parts;
+  const tot=frac>0?Math.round(alc/frac/10)*10:0;
+  return {ppl,alc,abv:frac,tot,list:m.p.map(([name,pt])=>{ const v=Math.ceil(tot*pt/parts/10)*10; return [name,v,packText(name,v),ABV[name]]; })};
+}
+function beerAmounts(k){ const ppl=RUN.people>0?RUN.people:1, alc=ppl*serving(k), tot=Math.round(alc/0.05/10)*10; return {ppl,alc,tot}; }
+function fitPick(li){
+  if(!li) return; const body=li.querySelector('.body'); if(!body||!body.offsetParent) return;
+  const els=[...li.querySelectorAll('.body > .pick, .body > .rc')]; els.forEach(e=>{ e.style.marginLeft=''; e.style.marginRight=''; });
+  const cs=getComputedStyle(li), lr=li.getBoundingClientRect(), br=body.getBoundingClientRect();
+  const L=br.left-(lr.left+parseFloat(cs.paddingLeft||0)), R=(lr.right-parseFloat(cs.paddingRight||0))-br.right;
+  els.forEach(e=>{ if(L>1) e.style.marginLeft=(-L)+'px'; if(R>1) e.style.marginRight=(-R)+'px'; });
+  setHH(li);
+}
+function setHH(li){
+  if(!li||li.classList.contains('se')) return;
+  const pk=li.querySelector('.body > .pick');
+  if(pk&&pk.offsetParent&&!li.classList.contains('col')){ const h=pk.getBoundingClientRect().top-li.getBoundingClientRect().top-4; li.style.setProperty('--hh',Math.max(0,h)+'px'); }
+  else li.style.removeProperty('--hh');
+}
+function fitAllPicks(){ document.querySelectorAll('.stop').forEach(fitPick); }
+addEventListener('resize',()=>{ clearTimeout(fitAllPicks._t); fitAllPicks._t=setTimeout(fitAllPicks,150); });
+function neatMl(k){ const n=NEAT[k]||{}, ab=parseFloat(n.abv); if(!(ab>0&&ab<=100)) return null; const ppl=RUN.people>0?RUN.people:1, alc=ppl*serving(k); return {tot:Math.ceil(alc/(ab/100)/5)*5, per:Math.round(serving(k)/(ab/100)), ab, ppl}; }
+function showNeat(li){
+  const box=li.querySelector('.pickr'); box.textContent=''; const k=keyOf(li); const n=NEAT[k]||{};
+  const ro=document.body.classList.contains('ro')||li.classList.contains('done');
+  const add=(cls,txt)=>{const e=document.createElement('div'); e.className=cls; e.textContent=txt; box.appendChild(e); return e;};
+  add('pk-n','純飲');
+  const f=document.createElement('div'); f.className='neatf';
+  f.innerHTML='<label>酒名<input class="neatn" type="text" maxlength="30" placeholder="例：金門高粱"></label><label>酒精<span class="neatp"><input class="neata" type="text" inputmode="decimal" maxlength="5" placeholder="58">%</span></label>';
+  box.appendChild(f);
+  const nm=f.querySelector('.neatn'), ab=f.querySelector('.neata'); nm.value=n.name||''; ab.value=n.abv!=null?n.abv:''; nm.disabled=ab.disabled=ro;
+  const out=add('pk-q neato','');
+  const upd=()=>{ const r=neatMl(k); out.textContent=r?('需要約 '+r.tot+' ml'+(r.ppl>1?'（每人約 '+r.per+' ml）':'')):'填入酒精 % 後會算出需要多少 ml'; };
+  ab.addEventListener('input',()=>{ let v=ab.value.replace(/[^\d.]/g,''); const i=v.indexOf('.'); if(i>=0) v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,''); if(v!==ab.value) ab.value=v; NEAT[k]={...(NEAT[k]||{}),abv:v===''?null:v}; upd(); });
+  ab.addEventListener('change',()=>saveMix()); nm.addEventListener('change',()=>{ NEAT[k]={...(NEAT[k]||{}),name:nm.value.trim()}; saveMix(); });
+  upd();
+  li.querySelector('.pickb').textContent='換一杯'; markSel(li,'neat'); fitPick(li);
+}
+function markSel(li,kind){
+  const m={mix:'.pickb',beer:'.beerb:not(.neatb)',neat:'.neatb'};
+  li.querySelectorAll('.pickb,.beerb').forEach(b=>b.classList.remove('sel'));
+  if(kind&&m[kind]){ const b=li.querySelector(m[kind]); if(b) b.classList.add('sel'); }
 }
 function showBeer(li){
   const box=li.querySelector('.pickr'); box.textContent='';
   const add=(cls,txt)=>{const e=document.createElement('div'); e.className=cls; e.textContent=txt; box.appendChild(e); return e;};
-  const k=keyOf(li), ppl=RUN.people>0?RUN.people:1, tot=ppl*serving(k);
-  add('pk-n','啤酒');
-  add('pk-q',(RUN.people>0?ppl+' 人':'1 人份（上方填參加人數會自動換算）')+'・每人 '+serving(k)+'cc，共約 '+tot+'cc');
+  const k=keyOf(li), B=beerAmounts(k), ppl=B.ppl, tot=B.tot;
+  add('pk-n','啤酒（約 5%）');
+  add('pk-q','共需啤酒約 '+tot+'cc');
   const ul=document.createElement('ul'); ul.className='pk-l';
   [['330ml',Math.ceil(tot/330)],['或 500ml',Math.ceil(tot/500)]].forEach(([a,b])=>{const l=document.createElement('li'); l.textContent=a+' × '+b+' 罐'; ul.appendChild(l);}); box.appendChild(ul);
   add('pk-t','調酒材料買不到時的備案，超商的台啤、海尼根、金牌都可以。想再試調酒就按「換一杯」。');
-  li.querySelector('.pickb').textContent='換一杯';
+  li.querySelector('.pickb').textContent='換一杯'; markSel(li,'beer'); fitPick(li);
 }
 function showMix(li,i,note){
   if(i==='beer') return showBeer(li);
+  if(i==='neat') return showNeat(li);
   const m=MIX[i]; const box=li.querySelector('.pickr'); box.textContent='';
   const add=(cls,txt)=>{const e=document.createElement('div'); e.className=cls; e.textContent=txt; box.appendChild(e); return e;};
   add('pk-n',m.n+'　'+m.r);
   const k=keyOf(li); const A=mixAmounts(m,k);
-  add('pk-q',(RUN.people>0?A.ppl+' 人':'1 人份（上方填參加人數會自動換算）')+'・每人 '+serving(k)+'cc，共約 '+A.tot+'cc');
-  const ul=document.createElement('ul'); ul.className='pk-l'; A.list.forEach(([n,v])=>{const li2=document.createElement('li'); li2.textContent=n+'　'+v+' cc'; ul.appendChild(li2);}); box.appendChild(ul);
+  add('pk-q','調好約 '+A.tot+'cc（約 '+Math.round(A.abv*100)+'%）');
+  const ul=document.createElement('ul'); ul.className='pk-l'; A.list.forEach(([n,v,pk,ab])=>{const li2=document.createElement('li'); li2.textContent=n+(ab?'（'+Math.round(ab*100)+'%）':'')+'　'+v+' cc'+(pk?'　→ '+pk:''); ul.appendChild(li2);}); box.appendChild(ul);
   if(m.x) add('pk-t','另外：'+m.x);
   add('pk-t',m.t+(note||'（買不到就再按一次）'));
-  li.querySelector('.pickb').textContent='換一杯';
+  li.querySelector('.pickb').textContent='換一杯'; markSel(li,'mix'); fitPick(li);
 }
 function pickMix(k,li){
   const pool=MIX.map((m,i)=>i).filter(i=>!MIX[i].g);
@@ -1328,13 +1418,16 @@ function pickMix(k,li){
   }
   const i=left[Math.floor(Math.random()*left.length)]; USED.push(i); CUR[k]=i; saveMix(); showMix(li,i,note);
 }
-function restoreMix(){ S.forEach((s,idx)=>{ if(s.pid&&CUR[s.pid]!=null&&(CUR[s.pid]==='beer'||(MIX[CUR[s.pid]]&&!MIX[CUR[s.pid]].g))){ const li=document.getElementById('st-'+idx); if(li) showMix(li,CUR[s.pid]); } }); }
+function restoreMix(){ S.forEach((s,idx)=>{ if(s.pid&&CUR[s.pid]!=null&&(CUR[s.pid]==='beer'||CUR[s.pid]==='neat'||(MIX[CUR[s.pid]]&&!MIX[CUR[s.pid]].g))){ const li=document.getElementById('st-'+idx); if(li) showMix(li,CUR[s.pid]); } }); }
 document.getElementById('mixList').innerHTML=MIX.map(m=>m.g?`<li class="mx-g">${m.g}</li>`:`<li><div class="mx-h"><span class="mx-n">${m.n}</span><span class="mx-r">${m.r}</span></div><div class="mx-i">${m.i}</div><div class="mx-t">${m.t}</div></li>`).join('');
 try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
 if(/^#st-\d+$/.test(location.hash)){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){ try{ location.hash=''; }catch(_){} } }
-buildList(); restoreMix(); renderMap(); updateTotal(); if(WEB) initWeb(); else initCloud();
+(function initLive(){ const CH='louislululin';
+  if(WEB){ const f=document.getElementById('liveFrame'); f.src='https://player.twitch.tv/?channel='+CH+'&parent='+encodeURIComponent(location.hostname)+'&muted=true&autoplay=true'; document.getElementById('liveBox').hidden=false; }
+  else document.getElementById('liveBtn').hidden=false; })();
+buildList(); restoreMix(); renderMap(); updateTotal(); setTimeout(fitAllPicks,50); if(WEB) initWeb(); else initCloud();
 window.scrollTo(0,0); addEventListener('load',()=>window.scrollTo(0,0));
-document.getElementById('people').addEventListener('change',e=>{const n=Math.round(Number(e.target.value)); RUN.people=n>0?n:null; e.target.value=RUN.people||''; saveRun(); updateTotal();});
+document.getElementById('people').addEventListener('change',e=>{const n=Math.round(Number(e.target.value)); RUN.people=n>0?n:null; e.target.value=RUN.people||''; saveRun(); updateTotal(); restoreMix();});
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',renderMap);
 new MutationObserver(renderMap).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }
